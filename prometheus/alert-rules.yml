@@ -1,0 +1,58 @@
+groups:
+  - name: llm-poc-alerts
+    rules:
+      - alert: LLMExporterDown
+        expr: up{job="ollama_exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM exporter target is down"
+          description: "Prometheus cannot scrape the Ollama exporter."
+
+      - alert: OllamaDown
+        expr: ollama_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ollama API is down"
+          description: "The exporter cannot reach the local Ollama API."
+
+      - alert: LLMHighFailureRate
+        expr: |
+          (
+            sum(rate(llm_requests_total{status="failure"}[5m]))
+            /
+            sum(rate(llm_requests_total[5m]))
+          ) > 0.05
+          and
+          sum(rate(llm_requests_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM failure rate is above 5%"
+          description: "More than 5% of recent LLM requests are failing."
+
+      - alert: LLMHighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(llm_request_duration_seconds_bucket[5m])) by (le)
+          ) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM p95 latency is high"
+          description: "The p95 LLM request latency has stayed above 5 seconds."
+
+      - alert: LLMNoRecentSuccess
+        expr: time() - max(llm_last_success_timestamp_seconds) > 600
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No successful LLM request in the last 10 minutes"
+          description: "The exporter has not observed a successful LLM generation recently."

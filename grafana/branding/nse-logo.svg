@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" role="img" aria-label="NSE">
+  <g transform="translate(0,0) scale(1)">
+    <polygon points="24,4 40,14 40,34 24,44 8,34 8,14" fill="#ffffff"/>
+    <polygon points="24,14 30,18 30,30 24,34 18,30 18,18" fill="#ffffff"/>
+    <polygon points="24,16 24,32 14,26 14,22" fill="#e31e24"/>
+    <polygon points="24,16 30,20 30,28 24,32" fill="#f58220"/>
+    <polygon points="24,16 34,22 30,28 24,32" fill="#3c348b"/>
+    <polygon points="24,16 24,20 18,22 14,22" fill="#f5b800"/>
+    <polygon points="14,22 18,26 24,32 14,26" fill="#f58220"/>
+    <polygon points="24,32 18,30 14,26 18,22" fill="#e31e24"/>
+    <polygon points="24,20 24,28 18,26 18,22" fill="#ffffff"/>
+  </g>
+  <text x="56" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#3c348b">NSE</text>
+</svg>

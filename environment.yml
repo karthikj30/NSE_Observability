@@ -1,0 +1,11 @@
+# Conda environment: Python + exporter dependencies only.
+# Prometheus, Grafana, Loki: scripts/install-tools.ps1 (portable binaries)
+name: llm-monitoring-poc
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - prometheus-client==0.23.1

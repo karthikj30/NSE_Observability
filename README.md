@@ -1,0 +1,183 @@
+# Local LLM Monitoring POC (Conda — No Docker)
+
+Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **Loki**, and a custom **Python exporter** — all run via **Conda** and portable Windows binaries. **Docker is not used.**
+
+**Full setup guide:** see [SETUP.MD](SETUP.MD) for step-by-step commands, troubleshooting, and notes from implementation.
+
+## Architecture
+
+```text
+Client
+  -> Exporter :8000
+       -> Ollama :11434 (tinyllama, phi3:mini, ...)
+       -> Prometheus metrics
+       -> JSONL/CSV logs
+       -> Loki :3100
+
+Prometheus :9090 -> Grafana :3000
+Loki :3100       -> Grafana (log panels)
+```
+
+## Prerequisites
+
+| Tool | Purpose |
+|------|---------|
+| [Conda](https://docs.conda.io/en/latest/miniconda.html) | Python env for the exporter |
+| [Ollama](https://ollama.com/download) | Local LLM inference |
+
+After installing Miniconda, initialize PowerShell (once), then **open a new terminal**:
+
+```powershell
+conda init powershell
+```
+
+## Quick start
+
+```powershell
+cd llm-monitoring-poc
+# If the broken partial env exists, remove it first (optional but clean):
+conda env remove -n llm-monitoring-poc -y
+
+.\scripts\setup.ps1
+.\scripts\start-stack.ps1
+
+# One-time setup (conda env + Grafana/Loki download + dashboards)
+.\scripts\setup.ps1
+
+# Pull both monitored models
+ollama pull tinyllama
+ollama pull phi3:mini
+
+# Start everything: Prometheus, Loki, Grafana, exporter
+.\scripts\setup.ps1      # first time only
+.\scripts\start-stack.ps1
+.\scripts\status.ps1     # verifies Grafana, Prometheus, Loki, exporter, Ollama
+#.\scripts\start-stack.ps1
+
+# Clean failed Grafana extract (if present)
+Remove-Item -Recurse -Force .tools\_extract-grafana -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$env:TEMP\lm-graf" -ErrorAction SilentlyContinue
+
+# Reinstall binaries (Grafana may take a few minutes)
+.\scripts\install-tools.ps1
+
+# Start stack
+.\scripts\start-stack.ps1
+
+# Generate sample traffic for both models
+.\scripts\generate-traffic.ps1
+
+# Health check
+.\scripts\status.ps1
+```
+
+Open **http://localhost:3000** (login `admin` / `admin`).
+
+Dashboards: **Dashboards → LLM Observability**
+
+| Dashboard | Description |
+|-----------|-------------|
+| **LLM — TinyLlama** | Metrics for `tinyllama` only |
+| **LLM — Phi-3 Mini** | Metrics for `phi3:mini` only |
+| **LLM — All Models** | Comparison charts + per-model rows + model filter |
+| **LLM Observability POC** | Same as All Models (legacy title) |
+
+Stop the stack:
+
+```powershell
+.\scripts\stop-stack.ps1
+```
+
+If Grafana install failed with long `Remove-Item` / `Expand-Archive` errors, clean up and reinstall tools:
+
+```powershell
+Remove-Item -Recurse -Force .tools\_extract-grafana -ErrorAction SilentlyContinue
+.\scripts\install-tools.ps1
+```
+
+## Endpoints
+
+| Service | URL |
+|---------|-----|
+| NSE Portal (recommended) | http://localhost:3080 |
+| Grafana | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| Loki | http://localhost:3100 |
+| Exporter | http://localhost:8000 |
+| Ollama | http://localhost:11434 |
+
+## Exporter API
+
+```powershell
+Invoke-RestMethod "http://localhost:8000/test?model=tinyllama"
+Invoke-RestMethod "http://localhost:8000/test?model=phi3:mini"
+
+Invoke-RestMethod -Method Post -Uri "http://localhost:8000/generate" `
+  -ContentType "application/json" `
+  -Body '{"model":"phi3:mini","prompt":"Explain LLM observability briefly."}'
+
+Invoke-RestMethod "http://localhost:8000/requests?limit=20"
+Invoke-RestMethod "http://localhost:8000/slow-prompts?limit=10"
+```
+
+Per-request logs: `logs/requests.jsonl`, `logs/requests.csv`
+
+## Project layout
+
+```text
+llm-monitoring-poc/
+  environment.yml           # Conda: Python + prometheus-client
+  ollama-exporter/
+    exporter.py             # Gateway, metrics, logs, Loki push
+    requirements.txt
+  prometheus/
+    prometheus.yml          # Scrape localhost:8000
+    alert-rules.yml
+  loki/
+    loki-config.yml
+  grafana/
+    provisioning/           # Datasources + dashboard provider
+    dashboards/             # Generated JSON dashboards
+  scripts/
+    setup.ps1               # Full one-time setup
+    install-tools.ps1       # Download Prometheus, Grafana, Loki to .tools/
+    start-stack.ps1         # Start all services
+    stop-stack.ps1
+    status.ps1
+    generate-traffic.ps1
+    build-dashboards.py
+  logs/                     # Request history (gitignored)
+  .tools/                   # Grafana/Loki binaries (gitignored)
+  .data/                    # TSDB + Grafana data (gitignored)
+```
+
+## Regenerate dashboards
+
+After editing `scripts/build-dashboards.py` or adding models in `MODELS`:
+
+```powershell
+py -3 scripts/build-dashboards.py
+# or: conda run -n llm-monitoring-poc python scripts/build-dashboards.py
+```
+
+Restart the stack so Grafana reloads JSON files.
+
+## Prometheus alerts
+
+Loaded from `prometheus/alert-rules.yml`. View at http://localhost:9090/alerts
+
+- `LLMExporterDown`
+- `OllamaDown`
+- `LLMHighFailureRate`
+- `LLMHighP95Latency`
+- `LLMNoRecentSuccess`
+
+## Privacy
+
+Set `LOG_PROMPT_TEXT=false` before starting the exporter (in `scripts/start-stack.ps1` or your shell) to log only `prompt_hash` and `prompt_preview`.
+
+## Production note
+
+Replace this PoC exporter with metrics from **LiteLLM**, **vLLM**, or **TGI** on real servers. Keep Prometheus, Grafana, Loki, and GPU telemetry (DCGM) as the platform layer.
+
+See `OBSERVABILITY_REVIEW.md` for gap analysis and production roadmap.

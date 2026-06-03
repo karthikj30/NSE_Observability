@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NSE — LLM Observability</title>
+    <link rel="icon" href="assets/nse-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nse-header">
+      <div class="nse-header__inner">
+        <a class="nse-brand" href="#" aria-label="NSE Home">
+          <img src="assets/nse-logo.png" alt="National Stock Exchange" class="nse-brand__logo" />
+        </a>
+        <nav class="nse-nav" aria-label="Primary">
+          <a href="#" class="nse-nav__link is-active">LLM Monitoring</a>
+          <a href="http://localhost:9090" target="_blank" rel="noopener" class="nse-nav__link">Prometheus</a>
+          <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener" class="nse-nav__link">Metrics Console</a>
+        </nav>
+        <div class="nse-header__actions">
+          <span class="nse-badge nse-badge--live">Live</span>
+          <span class="nse-meta" id="clock"></span>
+        </div>
+      </div>
+      <div class="nse-subnav">
+        <div class="nse-subnav__inner">
+          <span class="nse-subnav__title">Inference Operations</span>
+          <div class="nse-tabs" role="tablist" aria-label="Model dashboards">
+            <button class="nse-tab is-active" role="tab" aria-selected="true" data-dashboard="llm-phi3-mini">Phi-3 Mini</button>
+            <button class="nse-tab" role="tab" aria-selected="false" data-dashboard="llm-tinyllama">TinyLlama</button>
+            <button class="nse-tab" role="tab" aria-selected="false" data-dashboard="llm-all-models">All Models</button>
+            <button class="nse-tab" role="tab" aria-selected="false" data-dashboard="llm-observability-poc">Overview</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="nse-main">
+      <aside class="nse-sidebar">
+        <section class="nse-card">
+          <h2 class="nse-card__title">Stack Status</h2>
+          <ul class="nse-status-list">
+            <li><span class="dot dot--ok"></span> Grafana</li>
+            <li><span class="dot dot--ok"></span> Prometheus</li>
+            <li><span class="dot dot--ok"></span> Loki</li>
+            <li><span class="dot dot--ok"></span> Ollama Exporter</li>
+          </ul>
+        </section>
+        <section class="nse-card">
+          <h2 class="nse-card__title">Quick Actions</h2>
+          <p class="nse-card__text">Generate sample traffic to populate panels.</p>
+          <code class="nse-code">.\scripts\generate-traffic.ps1</code>
+        </section>
+        <section class="nse-card nse-card--accent">
+          <h2 class="nse-card__title">About</h2>
+          <p class="nse-card__text">
+            Local LLM observability PoC with the same metrics as Grafana dashboards, presented in an NSE-style operations view.
+          </p>
+        </section>
+      </aside>
+
+      <section class="nse-dashboard" aria-label="Metrics dashboard">
+        <p id="frame-status" class="nse-frame-status" hidden>
+          Dashboard failed to load. Ensure the stack is running:
+          <code>.\scripts\start-stack.ps1</code>
+        </p>
+        <iframe
+          id="grafana-frame"
+          title="LLM metrics dashboard"
+          src="http://127.0.0.1:3000/d/llm-phi3-mini?orgId=1&refresh=5s&kiosk&theme=light"
+          allow="fullscreen"
+          loading="eager"
+        ></iframe>
+      </section>
+    </main>
+
+    <footer class="nse-footer">
+      <span>National Stock Exchange — LLM Observability PoC</span>
+      <span>Powered by Prometheus · Grafana · Loki</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

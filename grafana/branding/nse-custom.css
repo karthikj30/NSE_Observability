@@ -1,0 +1,99 @@
+/* NSE brand overrides for Grafana OSS (PoC) */
+:root {
+  --nse-navy: #3c348b;
+  --nse-red: #e31e24;
+  --nse-orange: #f58220;
+  --nse-gold: #f5b800;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Top bar / chrome */
+[data-testid="NavToolbar"],
+.page-toolbar,
+.dashboard-toolbar {
+  background: linear-gradient(90deg, var(--nse-navy) 0%, #2a2566 100%) !important;
+  border-bottom: 3px solid var(--nse-orange) !important;
+}
+
+[data-testid="NavToolbar"] a,
+[data-testid="NavToolbar"] button,
+.page-toolbar a,
+.page-toolbar button,
+.dashboard-toolbar a,
+.dashboard-toolbar button {
+  color: #ffffff !important;
+}
+
+/* Side navigation */
+[data-testid="NavMenu"],
+nav[aria-label="Main"],
+.sidemenu {
+  background: #f4f6fb !important;
+  border-right: 1px solid #d8deea !important;
+}
+
+[data-testid="NavMenu"] a,
+nav[aria-label="Main"] a {
+  color: var(--nse-navy) !important;
+}
+
+[data-testid="NavMenu"] a:hover,
+nav[aria-label="Main"] a:hover {
+  background: rgba(60, 52, 139, 0.08) !important;
+}
+
+/* Dashboard canvas */
+.dashboard-container,
+.main-view {
+  background: #f8f9fc !important;
+}
+
+/* Stat panel values — NSE accent instead of default green */
+.panel-container .stat-panel-value,
+[data-testid="stat-panel"] {
+  color: var(--nse-navy) !important;
+}
+
+/* Panel headers */
+.panel-header,
+[data-testid="panel-header"] {
+  background: #ffffff !important;
+  border-bottom: 2px solid var(--nse-gold) !important;
+}
+
+.panel-title {
+  color: var(--nse-navy) !important;
+  font-weight: 600 !important;
+}
+
+/* Login page */
+.login-page,
+.login-content {
+  background: linear-gradient(135deg, #f8f9fc 0%, #e8ecf5 100%) !important;
+}
+
+.login-box,
+.login-form {
+  border-top: 4px solid var(--nse-orange) !important;
+  box-shadow: 0 8px 32px rgba(60, 52, 139, 0.12) !important;
+}
+
+/* Menu logo: fit wide NSE PNG/SVG */
+img[src*="grafana_icon"],
+[data-testid="NavMenu"] img,
+.sidemenu img {
+  object-fit: contain !important;
+  object-position: left center !important;
+  max-height: 36px !important;
+  width: auto !important;
+  max-width: 140px !important;
+}
+
+/* Hide Grafana edition footer noise where possible */
+.footer,
+.page-footer {
+  opacity: 0.85;
+}
