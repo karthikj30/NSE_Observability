@@ -67,31 +67,7 @@ Start-StackProcess `
     ) `
     -WorkingDirectory $lokiData
 
-$customIni = Join-Path $StackRoot "grafana\custom.ini"
-$grafanaEnv = @{
-    GF_PATHS_PROVISIONING        = (Join-Path $StackRoot "grafana\provisioning")
-    GF_PATHS_DATA                = $grafData
-    GF_PATHS_CONFIG              = $customIni
-    GF_SERVER_HTTP_PORT          = "3000"
-    GF_SERVER_DOMAIN             = "localhost"
-    GF_SERVER_ROOT_URL           = "http://localhost:3000/"
-    GF_SERVER_SERVE_FROM_SUB_PATH = "false"
-    GF_SECURITY_ADMIN_USER                = "admin"
-    GF_SECURITY_ADMIN_PASSWORD            = "admin"
-    GF_SECURITY_ALLOW_EMBEDDING           = "true"
-    GF_SECURITY_CONTENT_SECURITY_POLICY   = "false"
-    GF_AUTH_ANONYMOUS_ENABLED             = "true"
-    GF_AUTH_ANONYMOUS_ORG_ROLE            = "Viewer"
-}
-
-Write-Host "Starting Grafana on :3000..."
-Start-StackProcess `
-    -Name "Grafana" `
-    -PidFile $grafPid `
-    -FilePath $grafana.Binary `
-    -ArgumentList @("server", "--homepath=$($grafana.Home)") `
-    -WorkingDirectory $grafana.Home `
-    -Environment $grafanaEnv
+Start-GrafanaServer
 
 $condaPython = Join-Path (Get-CondaPrefix) "python.exe"
 $exporterEnv = @{
@@ -99,6 +75,10 @@ $exporterEnv = @{
     LOG_DIR         = $logsDir
     LOKI_URL        = "http://127.0.0.1:3100/loki/api/v1/push"
     LOG_PROMPT_TEXT = "true"
+    NSE_PORTAL_URL  = "http://127.0.0.1:3080"
+    USE_SQLITE      = if ($env:USE_SQLITE) { $env:USE_SQLITE } else { "true" }
+    PYTHONPATH      = $StackRoot
+    SIMULATE_GPU    = if ($env:SIMULATE_GPU) { $env:SIMULATE_GPU } else { "false" }
 }
 
 Write-Host "Starting Ollama exporter on :8000..."
@@ -122,7 +102,8 @@ if (-not (Test-PrometheusMetrics)) {
 Write-Host ""
 Write-Host "Stack running (Conda, no Docker):"
 Write-Host "  NSE Portal:  http://localhost:3080  (recommended UI)"
-Write-Host "  Grafana:     http://localhost:3000  (admin / admin)"
+Write-Host "  Grafana:     http://127.0.0.1:3000/login  (admin / admin)
+  Direct dash: http://127.0.0.1:3000/d/llm-all-models"
 Write-Host "  Prometheus:  http://localhost:9090"
 Write-Host "  Loki:        http://localhost:3100"
 Write-Host "  Exporter:    http://localhost:8000"

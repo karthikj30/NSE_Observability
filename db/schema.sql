@@ -1,0 +1,54 @@
+-- PostgreSQL schema for per-API-key LLM usage tracking (LiteLLM + NSE dashboard).
+
+CREATE TABLE IF NOT EXISTS teams (
+    id          SERIAL PRIMARY KEY,
+    name        TEXT NOT NULL UNIQUE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+    id          SERIAL PRIMARY KEY,
+    team_id     INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    name        TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (team_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS api_keys (
+    id                  SERIAL PRIMARY KEY,
+    key_id              TEXT NOT NULL UNIQUE,
+    secret_preview      TEXT NOT NULL,
+    team_id             INTEGER NOT NULL REFERENCES teams(id),
+    project_id          INTEGER NOT NULL REFERENCES projects(id),
+    model               TEXT NOT NULL,
+    token_limit         BIGINT NOT NULL DEFAULT 0,
+    tokens_used         BIGINT NOT NULL DEFAULT 0,
+    status              TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled')),
+    prompt_tokens       BIGINT NOT NULL DEFAULT 0,
+    completion_tokens   BIGINT NOT NULL DEFAULT 0,
+    total_tokens        BIGINT NOT NULL DEFAULT 0,
+    request_count       BIGINT NOT NULL DEFAULT 0,
+    avg_latency_ms      DOUBLE PRECISION NOT NULL DEFAULT 0,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS usage_events (
+    id                  BIGSERIAL PRIMARY KEY,
+    api_key_id          INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+    team_name           TEXT NOT NULL,
+    project_name        TEXT NOT NULL,
+    model               TEXT NOT NULL,
+    prompt_tokens       INTEGER NOT NULL DEFAULT 0,
+    completion_tokens   INTEGER NOT NULL DEFAULT 0,
+    total_tokens        INTEGER NOT NULL DEFAULT 0,
+    latency_ms          DOUBLE PRECISION NOT NULL DEFAULT 0,
+    request_id          TEXT,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_usage_events_api_key ON usage_events(api_key_id);
+CREATE INDEX IF NOT EXISTS idx_usage_events_created ON usage_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_usage_events_team ON usage_events(team_name);
+CREATE INDEX IF NOT EXISTS idx_usage_events_project ON usage_events(project_name);
+CREATE INDEX IF NOT EXISTS idx_usage_events_model ON usage_events(model);

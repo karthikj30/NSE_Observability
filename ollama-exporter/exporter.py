@@ -2,6 +2,7 @@ import csv
 import hashlib
 import json
 import os
+import sys
 import threading
 import time
 import urllib.error
@@ -19,6 +20,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, ge
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "tinyllama")
+NSE_PORTAL_URL = os.getenv("NSE_PORTAL_URL", "http://127.0.0.1:3080").rstrip("/")
 TIMEOUT_SECONDS = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "180"))
 
 LOG_DIR = Path(os.getenv("LOG_DIR", str(_PROJECT_ROOT / "logs")))
@@ -51,6 +53,12 @@ REQUESTS = Counter(
     "llm_requests_total",
     "Total LLM requests sent through this exporter.",
     ["model", "status"],
+)
+# Per-API-key counters (also recorded in PostgreSQL via NSE portal).
+API_KEY_REQUESTS = Counter(
+    "llm_api_key_requests_total",
+    "LLM requests attributed to virtual API keys.",
+    ["api_key", "team", "project", "model", "status"],
 )
 FAILURES = Counter(
     "llm_request_failures_total",
@@ -289,11 +297,45 @@ def build_record(
     }
 
 
-def observe_metrics(record):
+def push_usage_to_portal(record, api_key):
+    if not api_key or not NSE_PORTAL_URL:
+        return
+    payload = json.dumps(
+        {
+            "api_key": api_key,
+            "model": record["model"],
+            "prompt_tokens": record["prompt_tokens"],
+            "completion_tokens": record["completion_tokens"],
+            "latency_ms": record["latency_ms"],
+            "request_id": record["request_id"],
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{NSE_PORTAL_URL}/api/usage/record",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=3):
+            return
+    except Exception as exc:
+        print(json.dumps({"event": "portal_usage_push_failed", "error": str(exc)}), flush=True)
+
+
+def observe_metrics(record, api_key=None, team=None, project=None):
     model = record["model"]
     status = record["status"]
 
     REQUESTS.labels(model=model, status=status).inc()
+    if api_key:
+        API_KEY_REQUESTS.labels(
+            api_key=api_key,
+            team=team or "unknown",
+            project=project or "unknown",
+            model=model,
+            status=status,
+        ).inc()
     REQUEST_DURATION.labels(model=model).observe(record["latency_ms"] / 1000)
     PROMPT_REQUEST_DURATION.labels(
         model=model,
@@ -315,10 +357,37 @@ def observe_metrics(record):
         FAILURES.labels(model=model, reason=record["reason"]).inc()
 
 
-def generate(model, prompt, request_id=None):
+def validate_api_key(api_key, model):
+    if not api_key:
+        return True, "", None
+    try:
+        _root = Path(__file__).resolve().parent.parent
+        if str(_root) not in sys.path:
+            sys.path.insert(0, str(_root))
+        from monitoring.store import validate_request
+
+        return validate_request(api_key, model)
+    except Exception as exc:
+        print(json.dumps({"event": "api_key_validate_skipped", "error": str(exc)}), flush=True)
+        return True, "", None
+
+
+def generate(model, prompt, request_id=None, api_key=None):
     request_id = request_id or str(uuid.uuid4())
+    ok, reason, meta = validate_api_key(api_key, model)
+    if not ok:
+        return 403, {
+            "request_id": request_id,
+            "error": reason,
+            "message": f"API key rejected: {reason}",
+            "project": (meta or {}).get("project"),
+        }
+
     started = time.monotonic()
     IN_FLIGHT.labels(model=model).inc()
+    team = (meta or {}).get("team")
+    project = (meta or {}).get("project")
+    resolved_key = (meta or {}).get("key_id") or api_key
 
     try:
         response = request_json(
@@ -349,14 +418,17 @@ def generate(model, prompt, request_id=None):
             completion_tokens=completion_tokens,
             tokens_per_second=tokens_per_second,
         )
-        observe_metrics(record)
+        observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_usage_to_portal(record, api_key or resolved_key)
 
         response["request_id"] = request_id
         response["observability"] = {
             "latency_ms": record["latency_ms"],
             "prompt_hash": record["prompt_hash"],
             "tokens_per_second": record["tokens_per_second"],
+            "api_key": resolved_key,
+            "project": project,
         }
         return 200, response
     except urllib.error.HTTPError as exc:
@@ -376,8 +448,9 @@ def generate(model, prompt, request_id=None):
             reason=reason,
             error=error,
         )
-        observe_metrics(record)
+        observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_usage_to_portal(record, api_key or resolved_key)
         return exc.code, {"request_id": request_id, "error": error, "reason": reason}
     except Exception as exc:
         duration = time.monotonic() - started
@@ -392,8 +465,9 @@ def generate(model, prompt, request_id=None):
             reason=reason,
             error=str(exc),
         )
-        observe_metrics(record)
+        observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_usage_to_portal(record, api_key or resolved_key)
         return 500, {"request_id": request_id, "error": str(exc), "reason": reason}
     finally:
         IN_FLIGHT.labels(model=model).dec()
@@ -457,7 +531,8 @@ class Handler(BaseHTTPRequestHandler):
             model = query.get("model", [DEFAULT_MODEL])[0]
             prompt = query.get("prompt", ["Say hello in one short sentence."])[0]
             request_id = query.get("request_id", [None])[0]
-            status, response = generate(model, prompt, request_id=request_id)
+            api_key = query.get("api_key", [None])[0] or self.headers.get("X-API-Key")
+            status, response = generate(model, prompt, request_id=request_id, api_key=api_key)
             self.send_json(status, response)
             return
 
@@ -524,7 +599,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         request_id = payload.get("request_id") or self.headers.get("X-Request-ID")
-        status, response = generate(model, prompt, request_id=request_id)
+        api_key = payload.get("api_key") or self.headers.get("X-API-Key")
+        status, response = generate(model, prompt, request_id=request_id, api_key=api_key)
         self.send_json(status, response)
 
 

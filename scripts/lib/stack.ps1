@@ -172,6 +172,75 @@ function Start-StackProcess {
     return $proc.Id
 }
 
+function Get-GrafanaEnvironment {
+    $customIni = Join-Path $StackRoot "grafana\custom.ini"
+    $grafData = Join-Path $StackDataDir "grafana"
+    return @{
+        GF_PATHS_PROVISIONING              = (Join-Path $StackRoot "grafana\provisioning")
+        GF_PATHS_DATA                      = $grafData
+        GF_PATHS_CONFIG                    = $customIni
+        GF_PATHS_LOGS                      = Join-Path $grafData "log"
+        GF_SERVER_HTTP_PORT                = "3000"
+        GF_SERVER_DOMAIN                   = "localhost"
+        GF_SERVER_ROOT_URL                 = "http://127.0.0.1:3000/"
+        GF_SERVER_SERVE_FROM_SUB_PATH      = "false"
+        GF_SECURITY_ALLOW_EMBEDDING        = "true"
+        GF_SECURITY_CONTENT_SECURITY_POLICY = "false"
+        GF_AUTH_ANONYMOUS_ENABLED          = "true"
+        GF_AUTH_ANONYMOUS_ORG_NAME         = "Main Org."
+        GF_AUTH_ANONYMOUS_ORG_ROLE         = "Admin"
+        GF_AUTH_DISABLE_LOGIN_FORM         = "false"
+        GF_SECURITY_ADMIN_USER             = "admin"
+        GF_SECURITY_ADMIN_PASSWORD         = "admin"
+    }
+}
+
+function Wait-GrafanaReady {
+    param([int]$TimeoutSec = 90)
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/health" -TimeoutSec 3
+            if ($health.database -eq "ok") {
+                $headers = @{
+                    Authorization = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:admin"))
+                }
+                $dash = Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/search?type=dash-db" -Headers $headers -TimeoutSec 5
+                if ($dash | Where-Object { $_.uid -eq "llm-all-models" }) {
+                    Write-Host "Grafana ready (dashboard llm-all-models provisioned)."
+                    return $true
+                }
+            }
+        }
+        catch {
+            # Grafana still starting
+        }
+        Start-Sleep -Seconds 2
+    }
+    Write-Host "Warning: Grafana did not confirm llm-all-models dashboard within ${TimeoutSec}s."
+    return $false
+}
+
+function Write-GrafanaDashboardProvisioning {
+    $dashPath = (Resolve-Path (Join-Path $StackRoot "grafana\dashboards")).Path
+    $ymlPath = Join-Path $StackRoot "grafana\provisioning\dashboards\dashboards.yml"
+    $content = @"
+apiVersion: 1
+
+providers:
+  - name: LLM Monitoring
+    orgId: 1
+    folder: LLM Observability
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: false
+    options:
+      path: $dashPath
+"@
+    Set-Content -Path $ymlPath -Value $content -Encoding UTF8
+}
+
 function Sync-GrafanaDashboards {
     $source = Join-Path $StackRoot "grafana\dashboards"
     $target = Join-Path $StackDataDir "grafana\dashboards"
@@ -179,6 +248,33 @@ function Sync-GrafanaDashboards {
     if (Test-Path $source) {
         Copy-Item (Join-Path $source "*.json") $target -Force
     }
+    Write-GrafanaDashboardProvisioning
+}
+
+function Start-GrafanaServer {
+    $gf = Get-GrafanaServer
+    $gfPid = Join-Path $StackPidDir "grafana.pid"
+    $customIni = Join-Path $StackRoot "grafana\custom.ini"
+
+    if (Test-Path $gfPid) {
+        $pidVal = Get-Content $gfPid -Raw
+        if ($pidVal -match "^\d+$") {
+            Stop-Process -Id ([int]$pidVal) -Force -ErrorAction SilentlyContinue
+        }
+        Remove-Item $gfPid -Force -ErrorAction SilentlyContinue
+    }
+    Stop-ProcessOnPort -Port 3000
+    Start-Sleep -Seconds 1
+
+    Write-Host "Starting Grafana on :3000 (anonymous embed + dashboards)..."
+    Start-StackProcess `
+        -Name "Grafana" `
+        -PidFile $gfPid `
+        -FilePath $gf.Binary `
+        -ArgumentList @("server", "--homepath=$($gf.Home)", "--config=$customIni") `
+        -WorkingDirectory $gf.Home `
+        -Environment (Get-GrafanaEnvironment)
+    Wait-GrafanaReady | Out-Null
 }
 
 function Apply-GrafanaBranding {
@@ -207,13 +303,24 @@ function Start-NsePortal {
     $portalPid = Join-Path $StackPidDir "nse-portal.pid"
     $condaPython = Join-Path (Get-CondaPrefix) "python.exe"
     $serverScript = Join-Path $portalDir "server.py"
-    Write-Host "Starting NSE portal on :3080 (Grafana proxy at /grafana/)..."
+    $portalEnv = @{
+        USE_SQLITE     = if ($env:USE_SQLITE) { $env:USE_SQLITE } else { "true" }
+        PYTHONPATH     = $StackRoot
+        NSE_PORTAL_URL = "http://127.0.0.1:3080"
+        SIMULATE_GPU   = if ($env:SIMULATE_GPU) { $env:SIMULATE_GPU } else { "false" }
+    }
+    if ($env:DATABASE_URL) {
+        $portalEnv["DATABASE_URL"] = $env:DATABASE_URL
+    }
+
+    Write-Host "Starting NSE portal on :3080 (API + metrics + Grafana proxy)..."
     Start-StackProcess `
         -Name "NSE Portal" `
         -PidFile $portalPid `
         -FilePath $condaPython `
         -ArgumentList @($serverScript) `
-        -WorkingDirectory $portalDir
+        -WorkingDirectory $StackRoot `
+        -Environment $portalEnv
 }
 
 function Test-PrometheusMetrics {

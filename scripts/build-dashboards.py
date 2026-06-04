@@ -60,8 +60,70 @@ def with_labels(*parts: str) -> str:
     return "{" + labels + "}" if labels else ""
 
 
-def stat_panel(panel_id: int, title: str, expr: str, unit: str, x: int, y: int, w: int = 6, h: int = 4, extra_fc: dict | None = None):
-    fc = {"defaults": {"unit": unit, **NSE_STAT_DEFAULTS}, "overrides": []}
+def prom_avg_latency_ms(dur_sum: str, dur_count: str) -> str:
+    """Cumulative average in ms — instant query friendly for sparse traffic."""
+    return (
+        f"(((sum({dur_sum}) / sum({dur_count})) and sum({dur_count}) > 0) * 1000) or vector(0)"
+    )
+
+
+def prom_sum_or_zero(expr: str) -> str:
+    return f"({expr}) or vector(0)"
+
+
+def prom_failed_requests(failure_expr: str) -> str:
+    """Always return a scalar (avoids Grafana 'No data' when failure series are absent)."""
+    return f"(sum(llm_requests_total{{status=~'failure|error'}}) * 0) + ({failure_expr})"
+
+
+def prom_quantile_ms(dur_bucket: str, q: float) -> str:
+    """Cumulative histogram quantile (works with few samples; increase() often returns NaN)."""
+    return f"((histogram_quantile({q}, sum({dur_bucket}) by (le)) or vector(0)) * 1000)"
+
+
+def prom_tps_p50(tps_bucket: str) -> str:
+    return f"histogram_quantile(0.50, sum({tps_bucket}) by (le)) or vector(0)"
+
+
+NO_FAILURES_MAPPINGS = [
+    {
+        "type": "value",
+        "options": {
+            "0": {"text": "✓ No Failed Requests", "color": NSE_GREEN, "index": 0},
+        },
+    },
+    {
+        "type": "special",
+        "options": {
+            "null": {"text": "✓ No Failed Requests", "color": NSE_GREEN, "index": 0},
+        },
+    },
+]
+
+
+def stat_panel(
+    panel_id: int,
+    title: str,
+    expr: str,
+    unit: str,
+    x: int,
+    y: int,
+    w: int = 6,
+    h: int = 4,
+    extra_fc: dict | None = None,
+    *,
+    instant: bool = True,
+    text_mode: str = "value",
+):
+    fc = {
+        "defaults": {
+            "unit": unit,
+            "decimals": 1 if unit == "ms" else 0,
+            "noValue": "—",
+            **NSE_STAT_DEFAULTS,
+        },
+        "overrides": [],
+    }
     if extra_fc:
         fc["defaults"].update(extra_fc)
     return {
@@ -71,12 +133,13 @@ def stat_panel(panel_id: int, title: str, expr: str, unit: str, x: int, y: int, 
         "id": panel_id,
         "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
+            "graphMode": "none",
+            "justifyMode": "center",
             "orientation": "auto",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-            "textMode": "auto",
+            "textMode": text_mode,
             "wideLayout": True,
+            "text": {"titleSize": 14, "valueSize": 28},
         },
         "pluginVersion": "11.0.0",
         "targets": [
@@ -85,11 +148,39 @@ def stat_panel(panel_id: int, title: str, expr: str, unit: str, x: int, y: int, 
                 "expr": expr,
                 "legendFormat": title,
                 "refId": "A",
+                "instant": instant,
+                "range": not instant,
+                "interval": "",
             }
         ],
         "title": title,
         "type": "stat",
     }
+
+
+def failed_requests_panel(panel_id: int, expr: str, x: int, y: int):
+    return stat_panel(
+        panel_id,
+        "Failed Requests",
+        prom_failed_requests(prom_sum_or_zero(expr)),
+        "short",
+        x,
+        y,
+        w=6,
+        h=4,
+        extra_fc={
+            "color": {"mode": "fixed", "fixedColor": NSE_GREEN},
+            "mappings": NO_FAILURES_MAPPINGS,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": NSE_GREEN, "value": None},
+                    {"color": NSE_RED, "value": 1},
+                ],
+            },
+        },
+        text_mode="value",
+    )
 
 
 def timeseries_panel(panel_id: int, title: str, expr: str, unit: str, x: int, y: int, w: int = 12, h: int = 8):
@@ -164,39 +255,33 @@ def build_stat_panels(model: str | None, regex: bool = False, start_y: int = 0) 
 
     return [
         stat_panel(1, "Total Requests", f"sum({req})", "short", 0, start_y),
-        stat_panel(2, "Requests Per Minute", f"sum(rate({req}[1m])) * 60", "short", 6, start_y),
-        stat_panel(3, "Average Latency", f"sum(rate({dur_sum}[5m])) / sum(rate({dur_count}[5m]))", "s", 12, start_y),
-        stat_panel(4, "P95 Latency", f"histogram_quantile(0.95, sum(rate({dur_bucket}[5m])) by (le))", "s", 18, start_y),
-        stat_panel(5, "Prompt Tokens", f"sum({prompt})", "short", 0, start_y + 4),
-        stat_panel(6, "Completion Tokens", f"sum({completion})", "short", 6, start_y + 4),
-        stat_panel(7, "Total Tokens", f"sum({total})", "short", 12, start_y + 4),
-        stat_panel(8, "Tokens Per Second", f"histogram_quantile(0.50, sum(rate({tps_bucket}[5m])) by (le))", "short", 18, start_y + 4),
-        stat_panel(9, "Success Requests", success, "short", 0, start_y + 8),
+        stat_panel(2, "Average Latency", prom_avg_latency_ms(dur_sum, dur_count), "ms", 6, start_y),
+        stat_panel(3, "P50 Latency", prom_quantile_ms(dur_bucket, 0.50), "ms", 12, start_y),
+        stat_panel(4, "P95 Latency", prom_quantile_ms(dur_bucket, 0.95), "ms", 18, start_y),
+        stat_panel(5, "P99 Latency", prom_quantile_ms(dur_bucket, 0.99), "ms", 0, start_y + 4),
+        stat_panel(6, "Prompt Tokens", f"sum({prompt})", "short", 6, start_y + 4),
+        stat_panel(7, "Completion Tokens", f"sum({completion})", "short", 12, start_y + 4),
+        stat_panel(8, "Total Tokens", f"sum({total})", "short", 18, start_y + 4),
+        stat_panel(9, "Tokens Per Second", prom_tps_p50(tps_bucket), "short", 0, start_y + 8),
+        stat_panel(10, "Requests Per Minute", f"sum(rate({req}[1m])) * 60", "short", 6, start_y + 8),
+        stat_panel(11, "Success Requests", prom_sum_or_zero(success), "short", 12, start_y + 8),
+        failed_requests_panel(12, failure, 18, start_y + 8),
         stat_panel(
-            10,
-            "Failed Requests",
-            failure,
-            "short",
-            6,
-            start_y + 8,
-            extra_fc={
-                "color": {"mode": "fixed", "fixedColor": NSE_RED},
-                "thresholds": {"mode": "absolute", "steps": [{"color": NSE_GREEN, "value": None}, {"color": NSE_RED, "value": 1}]},
-            },
-        ),
-        stat_panel(
-            11,
+            13,
             "Ollama Health",
             "ollama_up",
             "short",
-            12,
-            start_y + 8,
+            0,
+            start_y + 12,
             extra_fc={
                 "color": {"mode": "fixed", "fixedColor": NSE_GREEN},
-                "thresholds": {"mode": "absolute", "steps": [{"color": NSE_RED, "value": None}, {"color": NSE_GREEN, "value": 1}]},
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{"color": NSE_RED, "value": None}, {"color": NSE_GREEN, "value": 1}],
+                },
             },
         ),
-        stat_panel(12, "In-Flight Requests", f"sum({inflight})", "short", 18, start_y + 8),
+        stat_panel(14, "In-Flight Requests", f"sum({inflight})", "short", 6, start_y + 12),
     ]
 
 
@@ -255,7 +340,7 @@ def model_dashboard(model_cfg: dict) -> dict:
 def all_models_dashboard() -> dict:
     panels = build_stat_panels(None, regex=True)
 
-    comparison_row_y = 12
+    comparison_row_y = 16
     panels.extend(
         [
             {
@@ -285,7 +370,7 @@ def all_models_dashboard() -> dict:
             timeseries_panel(
                 103,
                 "P95 Latency By Model",
-                "histogram_quantile(0.95, sum(rate(llm_request_duration_seconds_bucket[5m])) by (le, model))",
+                "histogram_quantile(0.95, sum(llm_request_duration_seconds_bucket) by (le, model)) * 1000",
                 "s",
                 0,
                 comparison_row_y + 9,
@@ -380,7 +465,7 @@ def dashboard_shell(*, title: str, uid: str, tags: list[str], panels: list[dict]
         "timezone": "browser",
         "title": title,
         "uid": uid,
-        "version": 1,
+        "version": 2,
     }
 
 

@@ -1,0 +1,341 @@
+/* Operations dashboard — uses theme-vars.css tokens */
+
+.ops-view {
+  background: var(--page-bg);
+  color: var(--text);
+  border-radius: 0;
+  padding: 1rem 1rem 1.25rem;
+  min-height: calc(100vh - 120px);
+  width: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.ops-chart-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.ops-chart-wrap h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ops-chart {
+  height: 140px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.ops-bar-group {
+  flex: 1;
+  text-align: center;
+  min-width: 60px;
+}
+
+.ops-bar {
+  background: var(--chart-bar);
+  border-radius: 4px 4px 0 0;
+  margin: 0 auto;
+  width: 72%;
+  min-height: 8px;
+  transition: height 0.5s cubic-bezier(0.34, 1.2, 0.64, 1), filter 0.2s;
+  box-shadow: 0 -4px 16px rgba(107, 79, 212, 0.25);
+}
+
+.ops-bar-group:hover .ops-bar {
+  filter: brightness(1.12);
+}
+
+.ops-bar-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+.ops-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.ops-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.65rem 1.1rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.ops-tab:hover {
+  color: var(--text);
+}
+
+.ops-tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent-bright);
+}
+
+.ops-panel {
+  display: none;
+}
+
+.ops-panel.is-active {
+  display: block;
+}
+
+.ops-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.ops-panel-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ops-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ops-search {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  min-width: 180px;
+  transition: background-color 0.35s, border-color 0.35s, color 0.35s;
+}
+
+.ops-btn {
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+}
+
+.ops-btn--primary {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.ops-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: background-color 0.35s, border-color 0.35s;
+}
+
+.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.ops-table th {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border);
+}
+
+.ops-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.ops-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.ops-key-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ops-key-mask {
+  font-family: ui-monospace, monospace;
+  color: var(--text-muted);
+}
+
+.ops-eye {
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 0.85rem;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.ops-status--active {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.ops-status--disabled {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.ops-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.ops-act {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ops-act--blue { background: #1d4ed8; color: #fff; }
+.ops-act--red { background: #b91c1c; color: #fff; }
+.ops-act--green { background: #15803d; color: #fff; }
+.ops-act--amber { background: #b45309; color: #fff; }
+
+.ops-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ops-pagination button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ops-code-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.8rem;
+  font-family: ui-monospace, monospace;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.ops-panel p,
+.ops-panel .ent-empty {
+  color: var(--text-muted);
+}
+
+.ops-grafana-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.ops-grafana-status {
+  display: none;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ops-grafana-status.is-visible {
+  display: block;
+}
+
+.ops-grafana-status code {
+  font-size: 0.85rem;
+  background: var(--surface-2);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.ops-grafana-status a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ops-grafana-frame {
+  width: 100%;
+  height: calc(100vh - 280px);
+  min-height: 400px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--iframe-bg);
+  transition: border-color 0.35s, background-color 0.35s;
+}
+
+.ops-grafana-frame.is-hidden {
+  display: none;
+}
+
+.ops-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ops-meta-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  transition: background-color 0.35s, border-color 0.35s;
+}
+
+.ops-meta-card span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.ops-meta-card strong {
+  font-size: 1rem;
+  color: var(--accent);
+}

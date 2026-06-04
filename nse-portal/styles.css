@@ -23,8 +23,9 @@ body {
   margin: 0;
   height: 100%;
   font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--nse-text);
-  background: var(--nse-bg);
+  color: var(--text, var(--nse-text));
+  background: var(--page-bg, var(--nse-bg));
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 .nse-header {
@@ -39,8 +40,10 @@ body {
   align-items: center;
   gap: 2rem;
   padding: 0.55rem 1.5rem;
-  background: #ffffff;
-  border-bottom: 1px solid var(--nse-border);
+  background: var(--header-bg, #ffffff);
+  border-bottom: 1px solid var(--border, var(--nse-border));
+  color: var(--header-text, var(--nse-text));
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
 }
 
 .nse-brand {
@@ -70,24 +73,41 @@ body {
 }
 
 .nse-nav__link {
-  color: var(--nse-navy);
+  color: var(--header-text, var(--nse-navy));
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
   padding: 0.35rem 0;
   border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .nse-nav__link:hover,
 .nse-nav__link.is-active {
-  color: var(--nse-navy-dark);
-  border-bottom-color: var(--nse-orange);
+  color: var(--accent, var(--nse-navy-dark));
+  border-bottom-color: var(--accent-bright, var(--nse-orange));
 }
 
 .nse-header__actions {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.nse-theme-toggle {
+  border: 1px solid var(--nse-border);
+  background: var(--nse-bg);
+  color: var(--nse-navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nse-theme-toggle:hover {
+  border-color: var(--nse-orange);
+  background: #fff;
 }
 
 .nse-badge {
@@ -105,7 +125,7 @@ body {
 }
 
 .nse-meta {
-  color: var(--nse-muted);
+  color: var(--text-muted, var(--nse-muted));
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
@@ -285,9 +305,28 @@ body {
   flex-wrap: wrap;
   padding: 0.65rem 1.5rem;
   font-size: 0.75rem;
-  color: var(--nse-muted);
-  background: var(--nse-surface);
-  border-top: 1px solid var(--nse-border);
+  color: var(--text-muted, var(--nse-muted));
+  background: var(--footer-bg, var(--nse-surface));
+  border-top: 1px solid var(--border, var(--nse-border));
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+/* Single-column layout: no reserved sidebar column (was causing empty left gap). */
+.nse-main--full {
+  display: block;
+  padding: 0;
+  margin: 0;
+  min-height: calc(100vh - 120px);
+}
+
+.nse-main--full .ops-view {
+  border-radius: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.nse-header__inner {
+  padding-left: 1rem;
 }
 
 @media (max-width: 960px) {

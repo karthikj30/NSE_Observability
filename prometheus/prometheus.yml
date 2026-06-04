@@ -16,6 +16,12 @@ scrape_configs:
       - targets:
           - localhost:8000
 
+  - job_name: nse_portal
+    static_configs:
+      - targets:
+          - localhost:3080
+    metrics_path: /metrics
+
   # Optional: enable after starting NVIDIA DCGM Exporter on port 9400.
   # - job_name: dcgm_exporter
   #   static_configs:

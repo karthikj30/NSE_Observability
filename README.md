@@ -95,11 +95,61 @@ Remove-Item -Recurse -Force .tools\_extract-grafana -ErrorAction SilentlyContinu
 .\scripts\install-tools.ps1
 ```
 
+## Per-API-key usage (NSE dashboard + PostgreSQL)
+
+The NSE portal at **http://localhost:3080** shows the **API Keys & Users** table with token usage, request counts, latency, and host GPU/CPU metrics. Use the **Light mode** / **Dark mode** button in the header to switch themes (Models tab Grafana iframe follows the same theme). Data is stored in **PostgreSQL** (or **SQLite** fallback at `.data/llm_monitoring.db` when `USE_SQLITE=true`).
+
+After changing Grafana dashboards, regenerate and restart:
+
+```powershell
+py scripts/build-dashboards.py
+.\scripts\stop-stack.ps1
+.\scripts\start-stack.ps1
+```
+
+| Test project | Model | Virtual API key |
+|--------------|-------|-----------------|
+| Project A | tinyllama | `sk-tiny-A-1` |
+| Project B | tinyllama | `sk-tiny-B-2` |
+| Project C | phi3:mini | `sk-phi3-C-1` |
+| Project D | phi3:mini | `sk-phi3-D-2` |
+
+```powershell
+# One-time DB + dashboards (after setup.ps1)
+.\scripts\init-db.ps1
+
+# Real traffic for all 4 projects (updates dashboard live)
+.\scripts\generate-project-traffic.ps1
+
+# Many parallel requests (default 5 per key; skips disabled keys like Project B)
+.\scripts\generate-bulk-traffic.ps1 -CountPerKey 10
+
+# Or single project via curl / PowerShell:
+curl -X POST http://localhost:8000/generate -H "X-API-Key: sk-tiny-A-1" -H "Content-Type: application/json" -d "{\"model\":\"tinyllama\",\"prompt\":\"Hello\"}"
+
+Invoke-RestMethod "http://localhost:8000/test?model=tinyllama&api_key=sk-tiny-A-1"
+
+# Optional LiteLLM proxy on :4000
+.\scripts\start-litellm.ps1
+```
+
+Grafana: **Dashboards → LLM — API Keys & Usage** (`llm-api-keys`)
+
+PostgreSQL (optional):
+
+```powershell
+$env:DATABASE_URL = "postgresql://llm:llm@localhost:5432/llm_monitoring"
+$env:USE_SQLITE = ""
+.\scripts\init-db.ps1
+```
+
 ## Endpoints
 
 | Service | URL |
 |---------|-----|
 | NSE Portal (recommended) | http://localhost:3080 |
+| NSE API keys | http://localhost:3080/api/keys |
+| NSE Prometheus metrics | http://localhost:3080/metrics |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | Loki | http://localhost:3100 |
@@ -127,8 +177,19 @@ Per-request logs: `logs/requests.jsonl`, `logs/requests.csv`
 ```text
 llm-monitoring-poc/
   environment.yml           # Conda: Python + prometheus-client
+  monitoring/               # DB store, infra metrics, Prometheus helpers
+  db/
+    schema.sql
+    seed.sql
+  litellm/
+    config.yaml
+    db_usage_callback.py
+  nse-portal/
+    server.py               # API + /metrics + Grafana proxy
+    dashboard.js
+    ops-dashboard.css
   ollama-exporter/
-    exporter.py             # Gateway, metrics, logs, Loki push
+    exporter.py             # Gateway, metrics, logs, Loki push, API-key attribution
     requirements.txt
   prometheus/
     prometheus.yml          # Scrape localhost:8000

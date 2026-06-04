@@ -51,10 +51,37 @@ nav[aria-label="Main"] a:hover {
   background: #f8f9fc !important;
 }
 
-/* Stat panel values — NSE accent instead of default green */
+/* Stat panel values — consistent typography (avoid giant "No data") */
 .panel-container .stat-panel-value,
-[data-testid="stat-panel"] {
+[data-testid="stat-panel"] .stat-panel-value,
+.css-1qzzig6-panel-content .stat-panel-value {
   color: var(--nse-navy) !important;
+  font-size: 2rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+}
+
+.panel-container [class*="NoData"],
+.panel-container .panel-empty,
+[data-testid="stat-panel"] [class*="no-data"],
+div[class*="PanelNoData"],
+.css-x5scx-panel-content div:only-child {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+
+/* Failed Requests — match Ollama Health card size (not giant "No data") */
+section[aria-label*="Failed Requests"] .stat-panel-value,
+.panel-content:has(+ *) .stat-panel-value {
+  font-size: 2rem !important;
+}
+
+.dashboard-container .panel-title:has(+ *),
+div[data-testid*="panel"]:has([title="Failed Requests"]) .stat-panel-value,
+div[data-testid*="panel"]:has([title="Failed Requests"]) [class*="NoData"] {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
 }
 
 /* Panel headers */

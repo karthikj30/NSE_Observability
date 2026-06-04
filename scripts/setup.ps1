@@ -23,6 +23,10 @@ Write-Host "Applying NSE Grafana branding..."
 
 Write-Host "Generating Grafana dashboards..."
 Invoke-PythonScript -ScriptRelativePath "scripts\build-dashboards.py"
+Invoke-PythonScript -ScriptRelativePath "scripts\build-api-dashboard.py"
+
+Write-Host "Initializing usage database..."
+& (Join-Path $PSScriptRoot "init-db.ps1")
 
 Write-Host ""
 Write-Host "Setup complete."
