@@ -1,4 +1,4 @@
-﻿apiVersion: 1
+apiVersion: 1
 
 providers:
   - name: LLM Monitoring
@@ -9,4 +9,4 @@ providers:
     updateIntervalSeconds: 10
     allowUiUpdates: false
     options:
-      path: C:\Users\Admin\Documents\Codex\2026-06-01\hey-think-as-a-software-devloper\llm-monitoring-poc\grafana\dashboards
+      path: /home/vedant/Desktop/llm-monitoring-poc - linux p1/llm-monitoring-poc/grafana/dashboards

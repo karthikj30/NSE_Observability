@@ -15,6 +15,7 @@ _CACHE: dict[str, Any] = {
     "gpu_usage_percent": 0.0,
     "gpu_memory_percent": 0.0,
     "gpu_temp_celsius": 0.0,
+    "gpus": [],
     "cpu_usage_percent": 0.0,
     "ram_usage_percent": 0.0,
     "source": "starting",
@@ -73,7 +74,29 @@ def _read_psutil_quick() -> dict[str, float] | None:
         return None
 
 
-def _read_nvidia() -> dict[str, float] | None:
+def _gpu_summary(gpus: list[dict[str, Any]]) -> dict[str, Any]:
+    if not gpus:
+        return {
+            "gpu_usage_percent": 0.0,
+            "gpu_memory_percent": 0.0,
+            "gpu_temp_celsius": 0.0,
+            "gpus": [],
+        }
+    return {
+        "gpu_usage_percent": round(max(float(g.get("usage_percent") or 0) for g in gpus), 1),
+        "gpu_memory_percent": round(max(float(g.get("memory_percent") or 0) for g in gpus), 1),
+        "gpu_temp_celsius": round(max(float(g.get("temp_celsius") or 0) for g in gpus), 1),
+        "gpus": gpus,
+    }
+
+
+def _nvml_gpu_name(raw: Any) -> str:
+    if isinstance(raw, bytes):
+        return raw.decode("utf-8", errors="replace")
+    return str(raw)
+
+
+def _read_nvidia() -> dict[str, Any] | None:
     global _NVML_INIT
     try:
         import pynvml
@@ -81,15 +104,22 @@ def _read_nvidia() -> dict[str, float] | None:
         if not _NVML_INIT:
             pynvml.nvmlInit()
             _NVML_INIT = True
-        handle = pynvml.nvmlDeviceGetHandleByIndex(0)
-        util = pynvml.nvmlDeviceGetUtilizationRates(handle)
-        mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
-        temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
-        return {
-            "gpu_usage_percent": float(util.gpu),
-            "gpu_memory_percent": round(100.0 * mem.used / max(mem.total, 1), 1),
-            "gpu_temp_celsius": float(temp),
-        }
+        gpus = []
+        for idx in range(pynvml.nvmlDeviceGetCount()):
+            handle = pynvml.nvmlDeviceGetHandleByIndex(idx)
+            util = pynvml.nvmlDeviceGetUtilizationRates(handle)
+            mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+            gpus.append(
+                {
+                    "index": idx,
+                    "name": _nvml_gpu_name(pynvml.nvmlDeviceGetName(handle)),
+                    "usage_percent": round(float(util.gpu), 1),
+                    "memory_percent": round(100.0 * mem.used / max(mem.total, 1), 1),
+                    "temp_celsius": round(float(temp), 1),
+                }
+            )
+        return _gpu_summary(gpus)
     except Exception:
         pass
 
@@ -100,23 +130,31 @@ def _read_nvidia() -> dict[str, float] | None:
         out = subprocess.check_output(
             [
                 exe,
-                "--query-gpu=utilization.gpu,utilization.memory,temperature.gpu,memory.used,memory.total",
+                "--query-gpu=index,name,utilization.gpu,utilization.memory,temperature.gpu,memory.used,memory.total",
                 "--format=csv,noheader,nounits",
             ],
             text=True,
             timeout=3,
             creationflags=_win_no_window(),
         )
-        line = out.strip().splitlines()[0]
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) < 5:
+        gpus = []
+        for line in out.strip().splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) < 7:
+                continue
+            used, total = float(parts[5]), float(parts[6])
+            gpus.append(
+                {
+                    "index": int(float(parts[0])),
+                    "name": parts[1],
+                    "usage_percent": round(float(parts[2]), 1),
+                    "memory_percent": round(100.0 * used / max(total, 1), 1),
+                    "temp_celsius": round(float(parts[4]), 1),
+                }
+            )
+        if not gpus:
             return None
-        used, total = float(parts[3]), float(parts[4])
-        return {
-            "gpu_usage_percent": float(parts[0]),
-            "gpu_memory_percent": round(100.0 * used / max(total, 1), 1),
-            "gpu_temp_celsius": float(parts[2]),
-        }
+        return _gpu_summary(gpus)
     except Exception:
         return None
 
@@ -145,7 +183,18 @@ def _collect_sample() -> dict[str, Any]:
                 sources.append("psutil")
 
     gpu = _read_nvidia() or {}
+    gpus = list(gpu.get("gpus") or [])
     gpu_pct = round(max(float(gpu.get("gpu_usage_percent", 0) or 0), gpu_win), 1)
+    if not gpus and gpu_win > 0:
+        gpus.append(
+            {
+                "index": 0,
+                "name": "Windows GPU",
+                "usage_percent": round(gpu_win, 1),
+                "memory_percent": 0.0,
+                "temp_celsius": 0.0,
+            }
+        )
     if gpu:
         sources.append("nvidia")
 
@@ -155,6 +204,7 @@ def _collect_sample() -> dict[str, Any]:
         "gpu_usage_percent": gpu_pct,
         "gpu_memory_percent": float(gpu.get("gpu_memory_percent", 0) or 0),
         "gpu_temp_celsius": float(gpu.get("gpu_temp_celsius", 0) or 0),
+        "gpus": gpus,
         "source": "+".join(sources) if sources else "host",
         "updated_at": time.time(),
     }
@@ -186,12 +236,12 @@ def ensure_sampler_running() -> None:
     _SAMPLER_THREAD.start()
 
 
-def read_infra_metrics() -> dict[str, float]:
+def read_infra_metrics() -> dict[str, Any]:
     """Cached sample; refreshed ~every 1s (+ initial sync prime on startup)."""
     ensure_sampler_running()
     with _LOCK:
         age = time.time() - float(_CACHE.get("updated_at") or 0)
-        stale = age > 2.0 or float(_CACHE.get("cpu_usage_percent") or 0) == 0
+        stale = age > 2.0
     if stale:
         try:
             snap = _collect_sample()

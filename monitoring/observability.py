@@ -11,7 +11,7 @@ from typing import Any
 
 from monitoring.infra import read_infra_metrics
 from monitoring.intelligence import aggregate_failures, detect_anomalies, interpret_log_entry
-from monitoring.store import aggregate_usage, list_api_keys, recent_usage
+from monitoring.store import aggregate_usage, list_api_keys, list_request_logs, recent_usage
 
 EXPORTER_URL = os.getenv("EXPORTER_URL", "http://127.0.0.1:8000")
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://127.0.0.1:9090")
@@ -26,6 +26,14 @@ def _fetch_json(url: str, timeout: float = 3.0) -> dict[str, Any] | None:
             return json.loads(resp.read().decode("utf-8"))
     except Exception:
         return None
+
+
+def fetch_request_logs(limit: int = 50) -> list[dict[str, Any]]:
+    """Prefer PostgreSQL/SQLite request_logs; fall back to exporter in-memory buffer."""
+    logs = list_request_logs(limit)
+    if logs:
+        return logs
+    return fetch_exporter_requests(limit)
 
 
 def fetch_exporter_requests(limit: int = 50) -> list[dict[str, Any]]:
@@ -109,7 +117,7 @@ def compute_health_score(
 def build_summary() -> dict[str, Any]:
     keys = list_api_keys()
     events = recent_usage(100)
-    exporter_logs = fetch_exporter_requests(50)
+    exporter_logs = fetch_request_logs(50)
 
     total_requests = sum(int(k.get("request_count") or 0) for k in keys)
     total_tokens = sum(int(k.get("total_tokens") or 0) for k in keys)
@@ -224,7 +232,7 @@ def _gpu_status(infra: dict[str, Any]) -> str:
 
 
 def build_intelligence_payload() -> dict[str, Any]:
-    logs = fetch_exporter_requests(40)
+    logs = fetch_request_logs(40)
     failures = aggregate_failures(logs)
     interpreted = [interpret_log_entry(e) for e in logs[:15]]
     summary = build_summary()

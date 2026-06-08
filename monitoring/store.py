@@ -379,3 +379,400 @@ def recent_usage(limit: int = 20) -> list[dict[str, Any]]:
                 }
             )
     return out
+
+
+# --- Teams & projects CRUD ---
+
+
+def list_teams() -> list[dict[str, Any]]:
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            SELECT t.id, t.name, t.created_at,
+                   COUNT(DISTINCT p.id) AS project_count,
+                   COUNT(DISTINCT k.id) AS key_count
+            FROM teams t
+            LEFT JOIN projects p ON p.team_id = t.id
+            LEFT JOIN api_keys k ON k.team_id = t.id
+            GROUP BY t.id, t.name, t.created_at
+            ORDER BY t.name
+            """
+        )
+        rows = cur.fetchall()
+    return [dict(r) if hasattr(r, "keys") else {"id": r[0], "name": r[1], "created_at": r[2], "project_count": r[3], "key_count": r[4]} for r in rows]
+
+
+def create_team(name: str) -> dict[str, Any]:
+    ph = _ph()
+    with db_cursor() as cur:
+        if _is_sqlite():
+            cur.execute(f"INSERT OR IGNORE INTO teams (name) VALUES ({ph})", (name.strip(),))
+            cur.execute(f"SELECT id, name, created_at FROM teams WHERE name = {ph}", (name.strip(),))
+        else:
+            cur.execute(
+                f"INSERT INTO teams (name) VALUES ({ph}) ON CONFLICT (name) DO NOTHING RETURNING id, name, created_at",
+                (name.strip(),),
+            )
+        row = cur.fetchone()
+    if not row:
+        with db_cursor() as cur:
+            cur.execute(f"SELECT id, name, created_at FROM teams WHERE name = {ph}", (name.strip(),))
+            row = cur.fetchone()
+    if hasattr(row, "keys"):
+        return dict(row)
+    return {"id": row[0], "name": row[1], "created_at": row[2]}
+
+
+def update_team(team_id: int, name: str) -> dict[str, Any] | None:
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(f"UPDATE teams SET name = {ph} WHERE id = {ph}", (name.strip(), team_id))
+        if cur.rowcount == 0:
+            return None
+        cur.execute(f"SELECT id, name, created_at FROM teams WHERE id = {ph}", (team_id,))
+        row = cur.fetchone()
+    if not row:
+        return None
+    return dict(row) if hasattr(row, "keys") else {"id": row[0], "name": row[1], "created_at": row[2]}
+
+
+def delete_team(team_id: int) -> bool:
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(f"DELETE FROM teams WHERE id = {ph}", (team_id,))
+        return cur.rowcount > 0
+
+
+def list_projects(team_id: int | None = None) -> list[dict[str, Any]]:
+    ph = _ph()
+    if team_id is not None:
+        query = f"""
+            SELECT p.id, p.team_id, t.name AS team_name, p.name, p.created_at,
+                   COUNT(k.id) AS key_count
+            FROM projects p
+            JOIN teams t ON t.id = p.team_id
+            LEFT JOIN api_keys k ON k.project_id = p.id
+            WHERE p.team_id = {ph}
+            GROUP BY p.id, p.team_id, t.name, p.name, p.created_at
+            ORDER BY t.name, p.name
+        """
+        params: tuple = (team_id,)
+    else:
+        query = """
+            SELECT p.id, p.team_id, t.name AS team_name, p.name, p.created_at,
+                   COUNT(k.id) AS key_count
+            FROM projects p
+            JOIN teams t ON t.id = p.team_id
+            LEFT JOIN api_keys k ON k.project_id = p.id
+            GROUP BY p.id, p.team_id, t.name, p.name, p.created_at
+            ORDER BY t.name, p.name
+        """
+        params = ()
+    with db_cursor() as cur:
+        cur.execute(query, params)
+        rows = cur.fetchall()
+    out = []
+    for row in rows:
+        if hasattr(row, "keys"):
+            out.append(dict(row))
+        else:
+            out.append(
+                {
+                    "id": row[0],
+                    "team_id": row[1],
+                    "team_name": row[2],
+                    "name": row[3],
+                    "created_at": row[4],
+                    "key_count": row[5],
+                }
+            )
+    return out
+
+
+def create_project(team_id: int, name: str) -> dict[str, Any] | None:
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(f"SELECT id FROM teams WHERE id = {ph}", (team_id,))
+        if not cur.fetchone():
+            return None
+        if _is_sqlite():
+            cur.execute(
+                f"INSERT OR IGNORE INTO projects (team_id, name) VALUES ({ph}, {ph})",
+                (team_id, name.strip()),
+            )
+            cur.execute(
+                f"""
+                SELECT p.id, p.team_id, t.name AS team_name, p.name, p.created_at
+                FROM projects p JOIN teams t ON t.id = p.team_id
+                WHERE p.team_id = {ph} AND p.name = {ph}
+                """,
+                (team_id, name.strip()),
+            )
+        else:
+            cur.execute(
+                f"""
+                INSERT INTO projects (team_id, name) VALUES ({ph}, {ph})
+                ON CONFLICT (team_id, name) DO NOTHING
+                RETURNING id, team_id, name, created_at
+                """,
+                (team_id, name.strip()),
+            )
+        row = cur.fetchone()
+        if not row:
+            return None
+        if hasattr(row, "keys"):
+            data = dict(row)
+            if "team_name" not in data:
+                cur.execute(f"SELECT name FROM teams WHERE id = {ph}", (data["team_id"],))
+                t = cur.fetchone()
+                data["team_name"] = t["name"] if hasattr(t, "keys") else t[0]
+            return data
+        return {"id": row[0], "team_id": row[1], "name": row[2], "created_at": row[3]}
+
+
+def update_project(project_id: int, name: str) -> dict[str, Any] | None:
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(f"UPDATE projects SET name = {ph} WHERE id = {ph}", (name.strip(), project_id))
+        if cur.rowcount == 0:
+            return None
+        cur.execute(
+            f"""
+            SELECT p.id, p.team_id, t.name AS team_name, p.name, p.created_at
+            FROM projects p JOIN teams t ON t.id = p.team_id
+            WHERE p.id = {ph}
+            """,
+            (project_id,),
+        )
+        row = cur.fetchone()
+    return dict(row) if row and hasattr(row, "keys") else None
+
+
+def delete_project(project_id: int) -> bool:
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(f"DELETE FROM projects WHERE id = {ph}", (project_id,))
+        return cur.rowcount > 0
+
+
+def create_api_key(
+    *,
+    team_id: int,
+    project_id: int,
+    model: str,
+    token_limit: int = 1_000_000,
+    key_id: str | None = None,
+    api_secret: str | None = None,
+) -> dict[str, Any] | None:
+    import secrets
+    import uuid
+
+    ph = _ph()
+    key_id = (key_id or f"key-{uuid.uuid4().hex[:12]}").strip()
+    api_secret = (api_secret or f"sk-{secrets.token_hex(8)}").strip()
+    secret_preview = api_secret[:8] + "****" if len(api_secret) > 8 else api_secret + "****"
+
+    with db_cursor() as cur:
+        cur.execute(
+            f"""
+            SELECT p.id FROM projects p
+            JOIN teams t ON t.id = p.team_id
+            WHERE p.id = {ph} AND t.id = {ph}
+            """,
+            (project_id, team_id),
+        )
+        if not cur.fetchone():
+            return None
+        cur.execute(
+            f"""
+            INSERT INTO api_keys (
+                key_id, secret_preview, team_id, project_id, model, token_limit, status
+            ) VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, 'active')
+            """,
+            (key_id, secret_preview, team_id, project_id, model.strip(), int(token_limit)),
+        )
+    API_KEY_SECRETS[key_id] = api_secret
+    API_KEY_ALIASES[api_secret.lower()] = key_id
+    API_KEY_ALIASES[key_id] = key_id
+    meta = get_key_metadata(api_secret)
+    if meta:
+        meta["api_secret"] = api_secret
+    return meta
+
+
+def record_request_log(
+    *,
+    request_id: str,
+    model: str,
+    status: str,
+    prompt: str = "",
+    prompt_hash: str = "",
+    prompt_preview: str = "",
+    latency_ms: float = 0,
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    tokens_per_second: float | None = None,
+    reason: str = "",
+    error: str = "",
+    api_key: str | None = None,
+    team: str | None = None,
+    project: str | None = None,
+) -> dict[str, Any] | None:
+    total = int(prompt_tokens or 0) + int(completion_tokens or 0)
+    api_key_db_id = None
+    team_name = team
+    project_name = project
+
+    if api_key:
+        meta = get_key_metadata(api_key)
+        if meta:
+            team_name = team_name or meta.get("team")
+            project_name = project_name or meta.get("project")
+            ph = _ph()
+            with db_cursor() as cur:
+                cur.execute(f"SELECT id FROM api_keys WHERE key_id = {ph}", (meta["key_id"],))
+                row = cur.fetchone()
+                if row:
+                    api_key_db_id = row[0] if isinstance(row, tuple) else row["id"]
+
+    ph = _ph()
+    with db_cursor() as cur:
+        cur.execute(
+            f"""
+            INSERT INTO request_logs (
+                request_id, api_key_id, team_name, project_name, model, status,
+                prompt_hash, prompt_preview, prompt_text,
+                latency_ms, prompt_tokens, completion_tokens, total_tokens,
+                tokens_per_second, reason, error_message
+            ) VALUES (
+                {ph}, {ph}, {ph}, {ph}, {ph}, {ph},
+                {ph}, {ph}, {ph},
+                {ph}, {ph}, {ph}, {ph},
+                {ph}, {ph}, {ph}
+            )
+            """,
+            (
+                request_id,
+                api_key_db_id,
+                team_name,
+                project_name,
+                model,
+                status,
+                prompt_hash,
+                prompt_preview,
+                prompt,
+                latency_ms,
+                prompt_tokens,
+                completion_tokens,
+                total,
+                tokens_per_second,
+                reason or None,
+                error or None,
+            ),
+        )
+    return {
+        "request_id": request_id,
+        "model": model,
+        "status": status,
+        "team": team_name,
+        "project": project_name,
+    }
+
+
+def list_request_logs(
+    limit: int = 50,
+    *,
+    team: str | None = None,
+    project: str | None = None,
+    model: str | None = None,
+    status: str | None = None,
+) -> list[dict[str, Any]]:
+    ph = _ph()
+    clauses = []
+    params: list[Any] = []
+    if team:
+        clauses.append(f"team_name = {ph}")
+        params.append(team)
+    if project:
+        clauses.append(f"project_name = {ph}")
+        params.append(project)
+    if model:
+        clauses.append(f"model = {ph}")
+        params.append(model)
+    if status:
+        clauses.append(f"status = {ph}")
+        params.append(status)
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    query = f"""
+        SELECT r.created_at AS timestamp, r.request_id, r.model, r.status,
+               r.prompt_hash, r.prompt_preview, r.prompt_text AS prompt,
+               r.latency_ms, r.prompt_tokens, r.completion_tokens, r.total_tokens,
+               r.tokens_per_second, r.reason, r.error_message AS error,
+               r.team_name, r.project_name, k.key_id
+        FROM request_logs r
+        LEFT JOIN api_keys k ON k.id = r.api_key_id
+        {where}
+        ORDER BY r.id DESC
+        LIMIT {ph}
+    """
+    params.append(limit)
+    with db_cursor() as cur:
+        cur.execute(query, tuple(params))
+        rows = cur.fetchall()
+    return [dict(r) if hasattr(r, "keys") else {} for r in rows]
+
+
+def prompt_stats_from_db(limit: int = 50) -> list[dict[str, Any]]:
+    ph = _ph()
+    query = f"""
+        SELECT model, prompt_hash,
+               MAX(prompt_preview) AS prompt_preview,
+               MAX(prompt_text) AS prompt,
+               COUNT(*) AS count,
+               SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS success_count,
+               SUM(CASE WHEN status = 'failure' THEN 1 ELSE 0 END) AS failure_count,
+               AVG(latency_ms) AS avg_latency_ms,
+               MAX(latency_ms) AS max_latency_ms,
+               SUM(prompt_tokens) AS total_prompt_tokens,
+               SUM(completion_tokens) AS total_completion_tokens,
+               SUM(total_tokens) AS total_tokens,
+               MAX(created_at) AS last_seen
+        FROM request_logs
+        WHERE prompt_hash IS NOT NULL AND prompt_hash != ''
+        GROUP BY model, prompt_hash
+        ORDER BY avg_latency_ms DESC
+        LIMIT {ph}
+    """
+    with db_cursor() as cur:
+        cur.execute(query, (limit,))
+        rows = cur.fetchall()
+    out = []
+    for row in rows:
+        if hasattr(row, "keys"):
+            item = dict(row)
+        else:
+            item = {
+                "model": row[0],
+                "prompt_hash": row[1],
+                "prompt_preview": row[2],
+                "prompt": row[3],
+                "count": row[4],
+                "success_count": row[5],
+                "failure_count": row[6],
+                "avg_latency_ms": row[7],
+                "max_latency_ms": row[8],
+                "total_prompt_tokens": row[9],
+                "total_completion_tokens": row[10],
+                "total_tokens": row[11],
+                "last_seen": row[12],
+            }
+        item["avg_latency_ms"] = round(float(item.get("avg_latency_ms") or 0), 1)
+        item["max_latency_ms"] = round(float(item.get("max_latency_ms") or 0), 1)
+        out.append(item)
+    return out
+
+
+def db_backend_label() -> str:
+    from monitoring.db import _use_sqlite
+
+    return "sqlite" if _use_sqlite() else "postgresql"

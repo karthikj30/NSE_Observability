@@ -29,7 +29,10 @@ JSONL_LOG_PATH = Path(os.getenv("JSONL_LOG_PATH", str(LOG_DIR / "requests.jsonl"
 LOG_PROMPT_TEXT = os.getenv("LOG_PROMPT_TEXT", "true").lower() in {"1", "true", "yes", "on"}
 PROMPT_PREVIEW_CHARS = int(os.getenv("PROMPT_PREVIEW_CHARS", "120"))
 MAX_RECENT_REQUESTS = int(os.getenv("MAX_RECENT_REQUESTS", "500"))
-LOKI_URL = os.getenv("LOKI_URL", "http://127.0.0.1:3100/loki/api/v1/push").strip()
+LOKI_URL = os.getenv("LOKI_URL", "").strip()
+USE_LOKI = os.getenv("USE_LOKI", "").lower() in {"1", "true", "yes", "on"}
+if not LOKI_URL and USE_LOKI:
+    LOKI_URL = "http://127.0.0.1:3100/loki/api/v1/push"
 LOKI_TIMEOUT_SECONDS = float(os.getenv("LOKI_TIMEOUT_SECONDS", "2"))
 
 CSV_FIELDS = [
@@ -297,6 +300,41 @@ def build_record(
     }
 
 
+def push_log_to_portal(record, api_key=None, team=None, project=None):
+    if not NSE_PORTAL_URL:
+        return
+    payload = json.dumps(
+        {
+            "request_id": record["request_id"],
+            "model": record["model"],
+            "status": record["status"],
+            "prompt": record.get("prompt") or "",
+            "prompt_hash": record.get("prompt_hash") or "",
+            "prompt_preview": record.get("prompt_preview") or "",
+            "latency_ms": record["latency_ms"],
+            "prompt_tokens": record["prompt_tokens"],
+            "completion_tokens": record["completion_tokens"],
+            "tokens_per_second": record.get("tokens_per_second"),
+            "reason": record.get("reason") or "",
+            "error": record.get("error") or "",
+            "api_key": api_key,
+            "team": team,
+            "project": project,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{NSE_PORTAL_URL}/api/logs/record",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=3):
+            return
+    except Exception as exc:
+        print(json.dumps({"event": "portal_log_push_failed", "error": str(exc)}), flush=True)
+
+
 def push_usage_to_portal(record, api_key):
     if not api_key or not NSE_PORTAL_URL:
         return
@@ -304,6 +342,7 @@ def push_usage_to_portal(record, api_key):
         {
             "api_key": api_key,
             "model": record["model"],
+            "status": record["status"],
             "prompt_tokens": record["prompt_tokens"],
             "completion_tokens": record["completion_tokens"],
             "latency_ms": record["latency_ms"],
@@ -420,6 +459,7 @@ def generate(model, prompt, request_id=None, api_key=None):
         )
         observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_log_to_portal(record, api_key=api_key or resolved_key, team=team, project=project)
         push_usage_to_portal(record, api_key or resolved_key)
 
         response["request_id"] = request_id
@@ -450,6 +490,7 @@ def generate(model, prompt, request_id=None, api_key=None):
         )
         observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_log_to_portal(record, api_key=api_key or resolved_key, team=team, project=project)
         push_usage_to_portal(record, api_key or resolved_key)
         return exc.code, {"request_id": request_id, "error": error, "reason": reason}
     except Exception as exc:
@@ -467,6 +508,7 @@ def generate(model, prompt, request_id=None, api_key=None):
         )
         observe_metrics(record, api_key=resolved_key, team=team, project=project)
         record_request(record)
+        push_log_to_portal(record, api_key=api_key or resolved_key, team=team, project=project)
         push_usage_to_portal(record, api_key or resolved_key)
         return 500, {"request_id": request_id, "error": str(exc), "reason": reason}
     finally:

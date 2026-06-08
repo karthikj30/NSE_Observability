@@ -1,0 +1,50 @@
+listen tcp :3100: socket: operation not permitted
+error initialising module: server
+github.com/grafana/dskit/modules.(*Manager).initModule
+	/src/loki/vendor/github.com/grafana/dskit/modules/modules.go:138
+github.com/grafana/dskit/modules.(*Manager).InitModuleServices
+	/src/loki/vendor/github.com/grafana/dskit/modules/modules.go:108
+github.com/grafana/loki/v3/pkg/loki.(*Loki).Run
+	/src/loki/pkg/loki/loki.go:492
+main.main
+	/src/loki/cmd/loki/main.go:129
+runtime.main
+	/usr/local/go/src/runtime/proc.go:272
+runtime.goexit
+	/usr/local/go/src/runtime/asm_amd64.s:1700
+level=error ts=2026-06-05T11:52:01.993073606Z caller=log.go:216 msg="error running loki" err="listen tcp :3100: socket: operation not permitted\nerror initialising module: server\ngithub.com/grafana/dskit/modules.(*Manager).initModule\n\t/src/loki/vendor/github.com/grafana/dskit/modules/modules.go:138\ngithub.com/grafana/dskit/modules.(*Manager).InitModuleServices\n\t/src/loki/vendor/github.com/grafana/dskit/modules/modules.go:108\ngithub.com/grafana/loki/v3/pkg/loki.(*Loki).Run\n\t/src/loki/pkg/loki/loki.go:492\nmain.main\n\t/src/loki/cmd/loki/main.go:129\nruntime.main\n\t/usr/local/go/src/runtime/proc.go:272\nruntime.goexit\n\t/usr/local/go/src/runtime/asm_amd64.s:1700"
+level=error ts=2026-06-05T11:54:13.792401328Z caller=index_set.go:133 table-name=index_20608 user-id=fake msg="failed to open existing index file loki/tsdb-shipper-cache/index_20608/fake/1780558523881759900-compactor-1780550730611-1780553724038-ae2a21fe.tsdb-tmp, removing the file and continuing without it to let the sync operation catch up" err="invalid tsdb path: loki/tsdb-shipper-cache/index_20608/fake/1780558523881759900-compactor-1780550730611-1780553724038-ae2a21fe.tsdb-tmp"
+level=error ts=2026-06-05T11:54:13.796732024Z caller=index_set.go:133 table-name=index_20608 msg="failed to open existing index file loki/tsdb-shipper-cache/index_20608/1780555500-karthik-lappy-1780467836361405800.tsdb-tmp, removing the file and continuing without it to let the sync operation catch up" err="invalid tsdb path: loki/tsdb-shipper-cache/index_20608/1780555500-karthik-lappy-1780467836361405800.tsdb-tmp"
+level=error ts=2026-06-05T11:54:13.797084267Z caller=index_set.go:133 table-name=index_20608 msg="failed to open existing index file loki/tsdb-shipper-cache/index_20608/1780565910-karthik-lappy-1780467836361405800.tsdb-tmp, removing the file and continuing without it to let the sync operation catch up" err="invalid tsdb path: loki/tsdb-shipper-cache/index_20608/1780565910-karthik-lappy-1780467836361405800.tsdb-tmp"
+level=error ts=2026-06-05T11:54:13.826577527Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T11:59:14.792808496Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T12:02:57.804176333Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:02:57.804279636Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:02:57.804326087Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:02:57.804321226Z caller=compactor.go:534 msg="failed to run compaction" err="context canceled"
+level=error ts=2026-06-05T12:02:57.804360334Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:02:58.311221514Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T12:05:07.4206608Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:05:07.420662975Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:05:07.420696588Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:05:07.420739626Z caller=compactor.go:534 msg="failed to run compaction" err="context canceled"
+level=error ts=2026-06-05T12:05:07.420821359Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:05:07.927606276Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T12:08:25.140892827Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:08:25.140888478Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:08:25.140887121Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:08:25.140983209Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:08:25.141185218Z caller=compactor.go:534 msg="failed to run compaction" err="context canceled"
+level=error ts=2026-06-05T12:08:25.75422228Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T12:18:25.611948369Z caller=compactor.go:534 msg="failed to run compaction" err="context canceled"
+level=error ts=2026-06-05T12:18:25.613743098Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:18:25.613737352Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:18:25.613740555Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:18:25.613736756Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:18:26.180046531Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"
+level=error ts=2026-06-05T12:20:41.44649818Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:20:41.446500086Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:20:41.446512059Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:20:41.446518087Z caller=scheduler_processor.go:111 component=querier msg="error processing requests from scheduler" err="rpc error: code = Canceled desc = context canceled" addr=127.0.0.1:9096
+level=error ts=2026-06-05T12:20:41.447275691Z caller=compactor.go:534 msg="failed to run compaction" err="context canceled"
+level=error ts=2026-06-05T12:20:41.948415772Z caller=ratestore.go:109 msg="error getting ingester clients" err="empty ring"

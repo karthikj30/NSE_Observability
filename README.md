@@ -1,8 +1,13 @@
 # Local LLM Monitoring POC (Conda — No Docker)
 
-Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **Loki**, and a custom **Python exporter** — all run via **Conda** and portable Windows binaries. **Docker is not used.**
+Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **Loki**, and a custom **Python exporter** — all run via **Conda** and portable binaries (no Docker).
 
-**Full setup guide:** see [SETUP.MD](SETUP.MD) for step-by-step commands, troubleshooting, and notes from implementation.
+| Platform | Setup | Architecture |
+|----------|--------|----------------|
+| **Windows** | [SETUP.MD](SETUP.MD), `.\scripts\*.ps1` | [architecture.md](architecture.md) |
+| **Linux / macOS** | [architecture.md](architecture.md#linux-quick-start-bash), `./scripts/*.sh` | [architecture.md](architecture.md) |
+
+**Full setup guide:** see [SETUP.MD](SETUP.MD) for Windows step-by-step commands, troubleshooting, and notes from implementation.
 
 ## Architecture
 
@@ -31,7 +36,21 @@ After installing Miniconda, initialize PowerShell (once), then **open a new term
 conda init powershell
 ```
 
-## Quick start
+## Quick start (Linux)
+
+```bash
+cd llm-monitoring-poc
+chmod +x scripts/*.sh scripts/lib/stack.sh
+./scripts/setup.sh
+ollama pull tinyllama && ollama pull phi3:mini
+./scripts/start-stack.sh
+./scripts/status.sh
+./scripts/generate-traffic.sh
+```
+
+See [architecture.md](architecture.md) for full Linux commands, diagrams, and component roles.
+
+## Quick start (Windows)
 
 ```powershell
 cd llm-monitoring-poc
@@ -200,13 +219,15 @@ llm-monitoring-poc/
     provisioning/           # Datasources + dashboard provider
     dashboards/             # Generated JSON dashboards
   scripts/
-    setup.ps1               # Full one-time setup
-    install-tools.ps1       # Download Prometheus, Grafana, Loki to .tools/
-    start-stack.ps1         # Start all services
-    stop-stack.ps1
-    status.ps1
-    generate-traffic.ps1
+    setup.ps1 / setup.sh    # Full one-time setup (Windows / Linux)
+    install-tools.ps1|.sh   # Download Prometheus, Grafana, Loki to .tools/
+    start-stack.ps1|.sh     # Start all services
+    stop-stack.ps1|.sh
+    status.ps1|.sh
+    generate-traffic.ps1|.sh
+    lib/stack.ps1|stack.sh  # Shared stack helpers
     build-dashboards.py
+  architecture.md           # Diagrams, Prometheus/Grafana/LiteLLM roles, file graph
   logs/                     # Request history (gitignored)
   .tools/                   # Grafana/Loki binaries (gitignored)
   .data/                    # TSDB + Grafana data (gitignored)

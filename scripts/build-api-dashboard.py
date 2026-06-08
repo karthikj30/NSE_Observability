@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grafana dashboard: usage per API key, team, project + host GPU/CPU metrics."""
+"""Grafana dashboard: usage per API key, team, project + host GPU metrics."""
 
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ DASH = {
 }
 
 
-def panel(pid, title, expr, unit, x, y, w=8, h=6, panel_type="timeseries"):
+def panel(pid, title, expr, unit, x, y, w=8, h=6, panel_type="timeseries", legend="{{api_key}}"):
     return {
         "id": pid,
         "title": title,
         "type": panel_type,
         "gridPos": {"h": h, "w": w, "x": x, "y": y},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
-        "targets": [{"expr": expr, "legendFormat": "{{api_key}}", "refId": "A"}],
+        "targets": [{"expr": expr, "legendFormat": legend, "refId": "A"}],
         "fieldConfig": {"defaults": {"unit": unit}},
     }
 
@@ -48,10 +48,18 @@ DASH["panels"] = [
     ),
     panel(5, "Tokens by team", "llm_team_total_tokens", "short", 0, 12, w=8, h=5, panel_type="stat"),
     panel(6, "Tokens by project", "llm_project_total_tokens", "short", 8, 12, w=8, h=5, panel_type="stat"),
-    panel(7, "GPU usage %", "host_gpu_usage_percent", "percent", 0, 17, w=6, h=4, panel_type="stat"),
-    panel(8, "GPU temp °C", "host_gpu_temperature_celsius", "celsius", 6, 17, w=6, h=4, panel_type="stat"),
-    panel(9, "CPU usage %", "host_cpu_usage_percent", "percent", 12, 17, w=6, h=4, panel_type="stat"),
-    panel(10, "RAM usage %", "host_ram_usage_percent", "percent", 18, 17, w=6, h=4, panel_type="stat"),
+    panel(
+        7,
+        "GPU usage by device",
+        "host_gpu_device_usage_percent or host_gpu_usage_percent",
+        "percent",
+        16,
+        12,
+        w=8,
+        h=5,
+        panel_type="stat",
+        legend="{{gpu}} {{name}}",
+    ),
 ]
 
 OUT.write_text(json.dumps(DASH, indent=2), encoding="utf-8")

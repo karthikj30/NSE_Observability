@@ -46,11 +46,32 @@ PROJECT_TOTAL_TOKENS = Gauge(
 GPU_USAGE = Gauge("host_gpu_usage_percent", "GPU utilization percent.")
 GPU_MEMORY = Gauge("host_gpu_memory_usage_percent", "GPU memory utilization percent.")
 GPU_TEMP = Gauge("host_gpu_temperature_celsius", "GPU temperature in Celsius.")
+GPU_DEVICE_USAGE = Gauge(
+    "host_gpu_device_usage_percent",
+    "GPU utilization percent by physical GPU.",
+    ["gpu", "name"],
+)
+GPU_DEVICE_MEMORY = Gauge(
+    "host_gpu_device_memory_usage_percent",
+    "GPU memory utilization percent by physical GPU.",
+    ["gpu", "name"],
+)
+GPU_DEVICE_TEMP = Gauge(
+    "host_gpu_device_temperature_celsius",
+    "GPU temperature in Celsius by physical GPU.",
+    ["gpu", "name"],
+)
 CPU_USAGE = Gauge("host_cpu_usage_percent", "CPU utilization percent.")
 RAM_USAGE = Gauge("host_ram_usage_percent", "RAM utilization percent.")
 
 _SYNC_LOCK = threading.Lock()
 _LAST_SYNC: dict[str, float] = {}
+
+
+def _clear_labeled_gauge(gauge: Gauge) -> None:
+    clear = getattr(gauge, "clear", None)
+    if callable(clear):
+        clear()
 
 
 def observe_api_key_request(
@@ -78,6 +99,16 @@ def sync_metrics_from_db() -> None:
         GPU_USAGE.set(infra["gpu_usage_percent"])
         GPU_MEMORY.set(infra["gpu_memory_percent"])
         GPU_TEMP.set(infra["gpu_temp_celsius"])
+        _clear_labeled_gauge(GPU_DEVICE_USAGE)
+        _clear_labeled_gauge(GPU_DEVICE_MEMORY)
+        _clear_labeled_gauge(GPU_DEVICE_TEMP)
+        for gpu in infra.get("gpus") or []:
+            label = f"gpu{int(gpu.get('index', 0)) + 1}"
+            name = str(gpu.get("name") or label)
+            labels = {"gpu": label, "name": name}
+            GPU_DEVICE_USAGE.labels(**labels).set(float(gpu.get("usage_percent") or 0))
+            GPU_DEVICE_MEMORY.labels(**labels).set(float(gpu.get("memory_percent") or 0))
+            GPU_DEVICE_TEMP.labels(**labels).set(float(gpu.get("temp_celsius") or 0))
         CPU_USAGE.set(infra["cpu_usage_percent"])
         RAM_USAGE.set(infra.get("ram_usage_percent", 0))
 

@@ -1,4 +1,4 @@
-# Start full observability stack: Prometheus, Loki, Grafana, Ollama exporter (Conda, no Docker).
+# Start full observability stack: Prometheus, Grafana, Ollama exporter (Conda, no Docker).
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "lib\stack.ps1")
 
@@ -6,7 +6,6 @@ function Test-StackTools {
     try {
         Get-PrometheusBinary | Out-Null
         Get-GrafanaServer | Out-Null
-        Get-LokiBinary | Out-Null
         return $true
     }
     catch {
@@ -15,31 +14,27 @@ function Test-StackTools {
 }
 
 if (-not (Test-StackTools)) {
-    Write-Host "Binaries missing or incomplete. Running install-tools.ps1..."
-    & (Join-Path $PSScriptRoot "install-tools.ps1")
+    Write-Host "Binaries missing or incomplete."
+    Write-Host "Run install-tools.ps1 once while you have internet, then retry."
+    exit 1
 }
 
 New-Item -ItemType Directory -Force -Path $StackPidDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $StackDataDir "prometheus") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $StackDataDir "grafana") | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $StackDataDir "loki") | Out-Null
 
 Sync-GrafanaDashboards
 Apply-GrafanaBranding
 
 $promBin = Get-PrometheusBinary
 $grafana = Get-GrafanaServer
-$lokiBin = Get-LokiBinary
 
 $promPid = Join-Path $StackPidDir "prometheus.pid"
-$lokiPid = Join-Path $StackPidDir "loki.pid"
 $grafPid = Join-Path $StackPidDir "grafana.pid"
 $exportPid = Join-Path $StackPidDir "exporter.pid"
 
 $promConfig = Join-Path $StackRoot "prometheus\prometheus.yml"
 $promData = Join-Path $StackDataDir "prometheus"
-$lokiConfig = Join-Path $StackRoot "loki\loki-config.yml"
-$lokiData = Join-Path $StackDataDir "loki"
 $grafData = Join-Path $StackDataDir "grafana"
 $logsDir = Join-Path $StackRoot "logs"
 New-Item -ItemType Directory -Force -Path $logsDir | Out-Null
@@ -56,24 +51,12 @@ Start-StackProcess `
     ) `
     -WorkingDirectory (Join-Path $StackRoot "prometheus")
 
-Write-Host "Starting Loki on :3100..."
-Start-StackProcess `
-    -Name "Loki" `
-    -PidFile $lokiPid `
-    -FilePath $lokiBin `
-    -ArgumentList @(
-        "-config.file=$lokiConfig",
-        "-config.expand-env=false"
-    ) `
-    -WorkingDirectory $lokiData
-
 Start-GrafanaServer
 
 $condaPython = Join-Path (Get-CondaPrefix) "python.exe"
 $exporterEnv = @{
     OLLAMA_BASE_URL = "http://127.0.0.1:11434"
     LOG_DIR         = $logsDir
-    LOKI_URL        = "http://127.0.0.1:3100/loki/api/v1/push"
     LOG_PROMPT_TEXT = "true"
     NSE_PORTAL_URL  = "http://127.0.0.1:3080"
     USE_SQLITE      = if ($env:USE_SQLITE) { $env:USE_SQLITE } else { "true" }
@@ -105,7 +88,6 @@ Write-Host "  NSE Portal:  http://localhost:3080  (recommended UI)"
 Write-Host "  Grafana:     http://127.0.0.1:3000/login  (admin / admin)
   Direct dash: http://127.0.0.1:3000/d/llm-all-models"
 Write-Host "  Prometheus:  http://localhost:9090"
-Write-Host "  Loki:        http://localhost:3100"
 Write-Host "  Exporter:    http://localhost:8000"
 Write-Host "  Ollama:      http://localhost:11434"
 Write-Host ""

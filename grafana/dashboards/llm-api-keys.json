@@ -179,13 +179,13 @@
     },
     {
       "id": 7,
-      "title": "GPU usage %",
+      "title": "GPU usage by device",
       "type": "stat",
       "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 17
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 12
       },
       "datasource": {
         "type": "prometheus",
@@ -193,89 +193,8 @@
       },
       "targets": [
         {
-          "expr": "host_gpu_usage_percent",
-          "legendFormat": "{{api_key}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
-      }
-    },
-    {
-      "id": 8,
-      "title": "GPU temp \u00b0C",
-      "type": "stat",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 17
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "expr": "host_gpu_temperature_celsius",
-          "legendFormat": "{{api_key}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius"
-        }
-      }
-    },
-    {
-      "id": 9,
-      "title": "CPU usage %",
-      "type": "stat",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 17
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "expr": "host_cpu_usage_percent",
-          "legendFormat": "{{api_key}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
-      }
-    },
-    {
-      "id": 10,
-      "title": "RAM usage %",
-      "type": "stat",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 17
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "expr": "host_ram_usage_percent",
-          "legendFormat": "{{api_key}}",
+          "expr": "host_gpu_device_usage_percent or host_gpu_usage_percent",
+          "legendFormat": "{{gpu}} {{name}}",
           "refId": "A"
         }
       ],

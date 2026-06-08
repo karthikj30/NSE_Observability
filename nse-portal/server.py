@@ -40,17 +40,32 @@ from monitoring.observability import (  # noqa: E402
 from monitoring.store import (  # noqa: E402
     add_token_limit,
     aggregate_usage,
+    create_api_key,
+    create_project,
+    create_team,
+    db_backend_label,
     delete_api_key,
+    delete_project,
+    delete_team,
     ensure_db,
     list_api_keys,
+    list_projects,
+    list_request_logs,
+    list_teams,
+    prompt_stats_from_db,
     recent_usage,
+    record_request_log,
     record_usage,
     reset_key_usage,
     toggle_key_status,
+    update_project,
+    update_team,
 )
 
 KEY_ACTION_RE = re.compile(r"^/api/keys/([^/]+)/(add-tokens|toggle|reset)$")
 DELETE_KEY_RE = re.compile(r"^/api/keys/([^/]+)$")
+TEAM_ID_RE = re.compile(r"^/api/teams/(\d+)$")
+PROJECT_ID_RE = re.compile(r"^/api/projects/(\d+)$")
 
 GRAFANA_HOST = os.getenv("GRAFANA_HOST", "127.0.0.1")
 GRAFANA_PORT = int(os.getenv("GRAFANA_PORT", "3000"))
@@ -108,7 +123,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
     def do_OPTIONS(self) -> None:
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key")
         self.end_headers()
 
@@ -130,7 +145,33 @@ class PortalHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/health":
-            self._send_json(200, {"status": "ok", "service": "nse-portal"})
+            self._send_json(200, {"status": "ok", "service": "nse-portal", "database": db_backend_label()})
+            return
+
+        if path == "/api/teams":
+            self._send_json(200, {"teams": list_teams()})
+            return
+
+        team_match = TEAM_ID_RE.match(path)
+        if team_match:
+            team_id = int(team_match.group(1))
+            projects = list_projects(team_id)
+            self._send_json(200, {"team_id": team_id, "projects": projects})
+            return
+
+        if path == "/api/projects":
+            self._send_json(200, {"projects": list_projects()})
+            return
+
+        project_match = PROJECT_ID_RE.match(path)
+        if project_match:
+            self._send_json(200, {"project_id": int(project_match.group(1))})
+            return
+
+        if path == "/api/prompts":
+            qs = parse_qs(parsed.query)
+            limit = int((qs.get("limit") or ["30"])[0])
+            self._send_json(200, {"prompts": prompt_stats_from_db(min(limit, 200))})
             return
 
         if path == "/api/infra":
@@ -168,8 +209,18 @@ class PortalHandler(SimpleHTTPRequestHandler):
         if path == "/api/logs":
             qs = parse_qs(parsed.query)
             limit = int((qs.get("limit") or ["40"])[0])
-            logs = fetch_exporter_requests(min(limit, 200))
-            self._send_json(200, {"count": len(logs), "requests": logs})
+            logs = list_request_logs(
+                min(limit, 200),
+                team=(qs.get("team") or [None])[0],
+                project=(qs.get("project") or [None])[0],
+                model=(qs.get("model") or [None])[0],
+                status=(qs.get("status") or [None])[0],
+            )
+            if logs:
+                self._send_json(200, {"count": len(logs), "requests": logs, "source": "database"})
+                return
+            fallback = fetch_exporter_requests(min(limit, 200))
+            self._send_json(200, {"count": len(fallback), "requests": fallback, "source": "exporter"})
             return
 
         if path == "/api/grafana/health":
@@ -215,6 +266,83 @@ class PortalHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
+        if path == "/api/logs/record":
+            try:
+                payload = self._read_json_body()
+            except json.JSONDecodeError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            api_key = (
+                payload.get("api_key")
+                or self.headers.get("X-API-Key")
+                or self.headers.get("Authorization", "").replace("Bearer ", "").strip()
+            )
+            result = record_request_log(
+                request_id=payload.get("request_id") or "",
+                model=payload.get("model", ""),
+                status=payload.get("status", "success"),
+                prompt=payload.get("prompt") or payload.get("prompt_text") or "",
+                prompt_hash=payload.get("prompt_hash") or "",
+                prompt_preview=payload.get("prompt_preview") or "",
+                latency_ms=float(payload.get("latency_ms") or 0),
+                prompt_tokens=int(payload.get("prompt_tokens") or 0),
+                completion_tokens=int(payload.get("completion_tokens") or 0),
+                tokens_per_second=payload.get("tokens_per_second"),
+                reason=payload.get("reason") or "",
+                error=payload.get("error") or "",
+                api_key=api_key or None,
+                team=payload.get("team") or payload.get("team_name"),
+                project=payload.get("project") or payload.get("project_name"),
+            )
+            self._send_json(200 if result else 400, {"recorded": bool(result), "detail": result})
+            return
+
+        if path == "/api/teams":
+            try:
+                payload = self._read_json_body()
+            except json.JSONDecodeError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            name = (payload.get("name") or "").strip()
+            if not name:
+                self._send_json(400, {"error": "name is required"})
+                return
+            team = create_team(name)
+            self._send_json(201, {"ok": True, "team": team})
+            return
+
+        if path == "/api/projects":
+            try:
+                payload = self._read_json_body()
+            except json.JSONDecodeError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            team_id = int(payload.get("team_id") or 0)
+            name = (payload.get("name") or "").strip()
+            if not team_id or not name:
+                self._send_json(400, {"error": "team_id and name are required"})
+                return
+            project = create_project(team_id, name)
+            self._send_json(201 if project else 404, {"ok": bool(project), "project": project})
+            return
+
+        if path == "/api/keys":
+            try:
+                payload = self._read_json_body()
+            except json.JSONDecodeError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            key = create_api_key(
+                team_id=int(payload.get("team_id") or 0),
+                project_id=int(payload.get("project_id") or 0),
+                model=(payload.get("model") or "tinyllama").strip(),
+                token_limit=int(payload.get("token_limit") or 1_000_000),
+                key_id=payload.get("key_id"),
+                api_secret=payload.get("api_secret"),
+            )
+            self._send_json(201 if key else 404, {"ok": bool(key), "key": key})
+            return
+
         if path == "/api/usage/record":
             try:
                 payload = self._read_json_body()
@@ -227,6 +355,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                 or self.headers.get("X-API-Key")
                 or self.headers.get("Authorization", "").replace("Bearer ", "").strip()
             )
+            status = payload.get("status") or "success"
             result = record_usage(
                 api_key=api_key or "",
                 model=payload.get("model", ""),
@@ -244,6 +373,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                     prompt_tokens=int(payload.get("prompt_tokens") or 0),
                     completion_tokens=int(payload.get("completion_tokens") or 0),
                     latency_ms=float(payload.get("latency_ms") or 0),
+                    status=status,
                 )
             self._send_json(200 if result else 404, {"recorded": bool(result), "detail": result})
             return
@@ -277,7 +407,35 @@ class PortalHandler(SimpleHTTPRequestHandler):
         self.send_error(405, "Method not allowed")
 
     def do_PUT(self) -> None:
-        if self.path.startswith(GRAFANA_PREFIX):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        try:
+            payload = self._read_json_body()
+        except json.JSONDecodeError as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+
+        team_match = TEAM_ID_RE.match(path)
+        if team_match:
+            name = (payload.get("name") or "").strip()
+            if not name:
+                self._send_json(400, {"error": "name is required"})
+                return
+            team = update_team(int(team_match.group(1)), name)
+            self._send_json(200 if team else 404, {"ok": bool(team), "team": team})
+            return
+
+        project_match = PROJECT_ID_RE.match(path)
+        if project_match:
+            name = (payload.get("name") or "").strip()
+            if not name:
+                self._send_json(400, {"error": "name is required"})
+                return
+            project = update_project(int(project_match.group(1)), name)
+            self._send_json(200 if project else 404, {"ok": bool(project), "project": project})
+            return
+
+        if path.startswith(GRAFANA_PREFIX):
             self._proxy("PUT")
             return
         self.send_error(405, "Method not allowed")
@@ -290,6 +448,19 @@ class PortalHandler(SimpleHTTPRequestHandler):
             ok = delete_api_key(key_match.group(1))
             self._send_json(200 if ok else 404, {"ok": ok})
             return
+
+        team_match = TEAM_ID_RE.match(path)
+        if team_match:
+            ok = delete_team(int(team_match.group(1)))
+            self._send_json(200 if ok else 404, {"ok": ok})
+            return
+
+        project_match = PROJECT_ID_RE.match(path)
+        if project_match:
+            ok = delete_project(int(project_match.group(1)))
+            self._send_json(200 if ok else 404, {"ok": ok})
+            return
+
         if path.startswith(GRAFANA_PREFIX):
             self._proxy("DELETE")
             return

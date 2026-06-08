@@ -108,6 +108,27 @@ def _init_sqlite() -> None:
                 request_id TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             );
+            CREATE TABLE IF NOT EXISTS request_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_id TEXT NOT NULL,
+                api_key_id INTEGER REFERENCES api_keys(id),
+                team_name TEXT,
+                project_name TEXT,
+                model TEXT NOT NULL,
+                status TEXT NOT NULL,
+                prompt_hash TEXT,
+                prompt_preview TEXT,
+                prompt_text TEXT,
+                latency_ms REAL NOT NULL DEFAULT 0,
+                prompt_tokens INTEGER NOT NULL DEFAULT 0,
+                completion_tokens INTEGER NOT NULL DEFAULT 0,
+                total_tokens INTEGER NOT NULL DEFAULT 0,
+                tokens_per_second REAL,
+                reason TEXT,
+                error_message TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_request_logs_created ON request_logs(created_at DESC);
             """
         )
     _seed_sqlite()

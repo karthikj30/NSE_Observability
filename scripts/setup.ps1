@@ -15,7 +15,7 @@ catch {
     Invoke-Conda -CondaArgs @("env", "update", "-f", "environment.yml", "--prune")
 }
 
-Write-Host "Installing Grafana and Loki binaries..."
+Write-Host "Installing Grafana binaries..."
 & (Join-Path $PSScriptRoot "install-tools.ps1")
 
 Write-Host "Applying NSE Grafana branding..."

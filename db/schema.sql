@@ -52,3 +52,33 @@ CREATE INDEX IF NOT EXISTS idx_usage_events_created ON usage_events(created_at D
 CREATE INDEX IF NOT EXISTS idx_usage_events_team ON usage_events(team_name);
 CREATE INDEX IF NOT EXISTS idx_usage_events_project ON usage_events(project_name);
 CREATE INDEX IF NOT EXISTS idx_usage_events_model ON usage_events(model);
+
+-- Full request logs (prompts, completions, errors) — replaces Loki for portal queries.
+CREATE TABLE IF NOT EXISTS request_logs (
+    id                  BIGSERIAL PRIMARY KEY,
+    request_id          TEXT NOT NULL,
+    api_key_id          INTEGER REFERENCES api_keys(id) ON DELETE SET NULL,
+    team_name           TEXT,
+    project_name        TEXT,
+    model               TEXT NOT NULL,
+    status              TEXT NOT NULL CHECK (status IN ('success', 'failure')),
+    prompt_hash         TEXT,
+    prompt_preview      TEXT,
+    prompt_text         TEXT,
+    latency_ms          DOUBLE PRECISION NOT NULL DEFAULT 0,
+    prompt_tokens       INTEGER NOT NULL DEFAULT 0,
+    completion_tokens   INTEGER NOT NULL DEFAULT 0,
+    total_tokens        INTEGER NOT NULL DEFAULT 0,
+    tokens_per_second   DOUBLE PRECISION,
+    reason              TEXT,
+    error_message       TEXT,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_request_logs_created ON request_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_request_logs_request_id ON request_logs(request_id);
+CREATE INDEX IF NOT EXISTS idx_request_logs_team ON request_logs(team_name);
+CREATE INDEX IF NOT EXISTS idx_request_logs_project ON request_logs(project_name);
+CREATE INDEX IF NOT EXISTS idx_request_logs_model ON request_logs(model);
+CREATE INDEX IF NOT EXISTS idx_request_logs_status ON request_logs(status);
+CREATE INDEX IF NOT EXISTS idx_request_logs_prompt_hash ON request_logs(prompt_hash);

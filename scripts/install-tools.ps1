@@ -115,41 +115,7 @@ function Install-Grafana {
     Write-Host "Grafana installed: $server"
 }
 
-function Install-Loki {
-    $lokiDir = Join-Path $StackToolsDir "loki"
-    $lokiExe = Join-Path $lokiDir "loki.exe"
-    if (Test-Path $lokiExe) {
-        Write-Host "Loki already installed at $lokiExe"
-        return
-    }
-
-    New-Item -ItemType Directory -Force -Path $lokiDir | Out-Null
-    $zipName = "loki-windows-amd64.exe.zip"
-    $zipPath = Join-Path $StackToolsDir $zipName
-    $url = "https://github.com/grafana/loki/releases/download/v$($script:StackLokiVersion)/$zipName"
-
-    Write-Host "Downloading Loki $($script:StackLokiVersion)..."
-    Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
-
-    $extractRoot = Get-ShortExtractDir "loki"
-    Expand-ZipArchive -ArchivePath $zipPath -Destination $extractRoot
-
-    foreach ($name in @("loki-windows-amd64.exe", "loki.exe")) {
-        $binary = Get-ChildItem $extractRoot -Recurse -Filter $name -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($binary) { break }
-    }
-    if (-not $binary) {
-        throw "Loki executable not found in archive."
-    }
-
-    Copy-Item $binary.FullName $lokiExe -Force
-    Remove-PathForce $extractRoot
-    Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
-    Write-Host "Loki installed: $lokiExe"
-}
-
 Install-Prometheus
 Install-Grafana
-Install-Loki
 Write-Host ""
 Write-Host "Tools ready under $StackToolsDir"

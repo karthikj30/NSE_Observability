@@ -16,6 +16,45 @@ function formatNumber(n) {
   return (Number(n) || 0).toLocaleString("en-IN");
 }
 
+function escHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function formatPercent(value) {
+  if (value == null || value === "") return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+function gpuDevices() {
+  const devices = Array.isArray(infra.gpus) ? infra.gpus : [];
+  if (devices.length > 0) return devices;
+  if (infra.gpu_usage_percent != null) {
+    return [{ index: 0, name: "GPU", usage_percent: infra.gpu_usage_percent }];
+  }
+  return [];
+}
+
+function gpuLabel(gpu) {
+  const index = Number.isFinite(Number(gpu.index)) ? Number(gpu.index) + 1 : 1;
+  const name = String(gpu.name || "").trim();
+  return name && name.toLowerCase() !== "gpu" ? `GPU ${index} (${name})` : `GPU ${index}`;
+}
+
+function gpuUsageSummary() {
+  const devices = gpuDevices();
+  if (!devices.length) return "—";
+  return devices
+    .map((gpu) => `${gpuLabel(gpu)} ${formatPercent(gpu.usage_percent)}%`)
+    .join(" / ");
+}
+
 function statusClass(status) {
   return status === "active" ? "ops-status--active" : "ops-status--disabled";
 }
@@ -50,13 +89,26 @@ function renderInfraSummary() {
       ? Math.max(0, Math.round(Date.now() / 1000 - infra.updated_at))
       : 0;
   const age = ageSec <= 2 ? "live" : `${ageSec}s ago`;
+  const gpuCards = gpuDevices().map(
+    (gpu) => `
+      <div class="ops-meta-card">
+        <span>${escHtml(gpuLabel(gpu))} Usage</span>
+        <strong>${formatPercent(gpu.usage_percent)}%</strong>
+      </div>
+    `
+  );
+  if (!gpuCards.length) {
+    gpuCards.push(`
+      <div class="ops-meta-card">
+        <span>GPU Usage</span>
+        <strong>—</strong>
+      </div>
+    `);
+  }
   grid.innerHTML = `
-    <div class="ops-meta-card"><span>GPU Usage</span><strong>${infra.gpu_usage_percent ?? "—"}%</strong></div>
-    <div class="ops-meta-card"><span>GPU Temp</span><strong>${infra.gpu_temp_celsius ?? "—"}°C</strong></div>
-    <div class="ops-meta-card"><span>CPU Usage</span><strong>${infra.cpu_usage_percent ?? "—"}%</strong></div>
-    <div class="ops-meta-card"><span>RAM Usage</span><strong>${infra.ram_usage_percent ?? "—"}%</strong></div>
-    <div class="ops-meta-card"><span>Source</span><strong>${src}</strong></div>
-    <div class="ops-meta-card"><span>Sample</span><strong>${age}</strong></div>
+    ${gpuCards.join("")}
+    <div class="ops-meta-card"><span>Source</span><strong>${escHtml(src)}</strong></div>
+    <div class="ops-meta-card"><span>Sample</span><strong>${escHtml(age)}</strong></div>
   `;
 }
 
@@ -101,9 +153,7 @@ function renderTable() {
   const start = (currentPage - 1) * pageSize;
   const pageRows = rows.slice(start, start + pageSize);
 
-  const gpu = infra.gpu_usage_percent ?? "—";
-  const gtemp = infra.gpu_temp_celsius ?? "—";
-  const cpu = infra.cpu_usage_percent ?? "—";
+  const gpu = escHtml(gpuUsageSummary());
 
   tbody.innerHTML = pageRows
     .map((row) => {
@@ -130,9 +180,7 @@ function renderTable() {
         <td>${formatNumber(row.total_tokens)}</td>
         <td>${formatNumber(row.request_count)}</td>
         <td>${row.latency_ms} ms</td>
-        <td>${gpu}%</td>
-        <td>${gtemp}°C</td>
-        <td>${cpu}%</td>
+        <td>${gpu}</td>
         <td>
           <div class="ops-actions">
             <button type="button" class="ops-act ops-act--blue" data-action="add-tokens">+ Tokens</button>
@@ -235,6 +283,7 @@ function setupTabs() {
       if (id === "panel-models" && typeof window.loadGrafanaFrame === "function") {
         window.loadGrafanaFrame();
       }
+      if (id === "panel-prompts") loadPrompts();
     });
   });
 }
@@ -262,12 +311,78 @@ function setupToolbar() {
     }
   });
 
-  document.querySelector(".ops-btn--primary")?.addEventListener("click", () => {
-    alert(
-      "To add users, run: .\\scripts\\init-db.ps1\n" +
-        "Live traffic for all projects: .\\scripts\\generate-project-traffic.ps1"
-    );
+  document.querySelector(".ops-btn--primary")?.addEventListener("click", async () => {
+    try {
+      const teamsRes = await fetch(`${API_BASE}/api/teams`);
+      const teamsData = await teamsRes.json();
+      const teams = teamsData.teams || [];
+      if (!teams.length) {
+        alert("No teams found. Create a team first via POST /api/teams");
+        return;
+      }
+      const teamList = teams.map((t) => `${t.id}: ${t.name}`).join("\n");
+      const teamPick = prompt(`Team ID:\n${teamList}`, String(teams[0].id));
+      if (teamPick === null) return;
+      const teamId = parseInt(teamPick, 10);
+      const projRes = await fetch(`${API_BASE}/api/teams/${teamId}`);
+      const projData = await projRes.json();
+      const projects = projData.projects || [];
+      let projectId = projects[0]?.id;
+      if (projects.length) {
+        const projList = projects.map((p) => `${p.id}: ${p.name}`).join("\n");
+        const projPick = prompt(`Project ID:\n${projList}`, String(projects[0].id));
+        if (projPick === null) return;
+        projectId = parseInt(projPick, 10);
+      } else {
+        const projName = prompt("New project name for this team?", "Project New");
+        if (!projName) return;
+        const created = await apiPost("/api/projects", { team_id: teamId, name: projName });
+        projectId = created.project?.id;
+      }
+      const model = prompt("Model?", "tinyllama") || "tinyllama";
+      const limit = parseInt(prompt("Token limit?", "1000000") || "1000000", 10);
+      const result = await apiPost("/api/keys", {
+        team_id: teamId,
+        project_id: projectId,
+        model,
+        token_limit: limit,
+      });
+      if (result.key?.api_secret) {
+        alert(`User created.\nAPI key: ${result.key.api_secret}\nSave this key — it is shown once.`);
+      }
+      await loadKeys();
+    } catch (err) {
+      alert(err.message || "Failed to add user");
+    }
   });
+}
+
+async function loadPrompts() {
+  const tbody = document.getElementById("prompts-tbody");
+  if (!tbody) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/logs?limit=25`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const rows = data.requests || [];
+    tbody.innerHTML = rows
+      .map((r) => {
+        const promptText = r.prompt_preview || r.prompt || r.prompt_hash || "—";
+        return `
+        <tr>
+          <td>${escHtml(r.timestamp || r.created_at || "")}</td>
+          <td>${escHtml(r.project_name || r.project || "")}</td>
+          <td>${escHtml(r.model || "")}</td>
+          <td class="${r.status === "success" ? "ops-status--active" : "ops-status--disabled"}">${escHtml(r.status || "")}</td>
+          <td title="${escHtml(r.prompt || promptText)}">${escHtml(promptText)}</td>
+          <td>${formatNumber(r.total_tokens)}</td>
+          <td>${r.latency_ms || 0} ms</td>
+        </tr>`;
+      })
+      .join("");
+  } catch (err) {
+    console.error("prompts", err);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -278,4 +393,5 @@ document.addEventListener("DOMContentLoaded", () => {
   loadKeys();
   setInterval(loadInfra, INFRA_REFRESH_MS);
   setInterval(loadKeys, REFRESH_MS);
+  setInterval(loadPrompts, REFRESH_MS * 2);
 });

@@ -99,8 +99,6 @@
                   <th>Request Count</th>
                   <th>Latency</th>
                   <th>GPU Usage</th>
-                  <th>GPU Temp</th>
-                  <th>CPU Usage</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -194,8 +192,23 @@
 
         <div id="panel-prompts" class="ops-panel" role="tabpanel" hidden>
           <div class="ops-panel-header"><h2>Recent Prompts</h2></div>
-          <p style="color:#9aa3b5;font-size:0.85rem;">Prompt text is stored in Loki / exporter logs. Open Metrics Console for log exploration.</p>
-          <code class="ops-code-link">http://127.0.0.1:8000/requests?limit=20</code>
+          <p style="color:#9aa3b5;font-size:0.85rem;">Stored in PostgreSQL / SQLite (<code>request_logs</code>). Filterable by team, project, and model via <code>/api/logs</code>.</p>
+          <div class="ops-table-wrap">
+            <table class="ops-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Project</th>
+                  <th>Model</th>
+                  <th>Status</th>
+                  <th>Prompt</th>
+                  <th>Tokens</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="prompts-tbody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div id="panel-top" class="ops-panel" role="tabpanel" hidden>

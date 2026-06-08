@@ -29,6 +29,5 @@ Write-Host ""
 
 Test-Url "Grafana" "http://localhost:3000/api/health"
 Test-Url "Prometheus" "http://localhost:9090/-/healthy"
-Test-Url "Loki" "http://localhost:3100/ready"
 Test-Url "Exporter" "http://localhost:8000/health"
 Test-Url "Ollama" "http://localhost:11434/api/version"
