@@ -1,0 +1,18 @@
+{
+	"ulid": "01KTKDSC3TE452VTGQ3CMM396S",
+	"minTime": 1780660460788,
+	"maxTime": 1780660800000,
+	"stats": {
+		"numSamples": 19810,
+		"numFloatSamples": 19810,
+		"numSeries": 754,
+		"numChunks": 754
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KTKDSC3TE452VTGQ3CMM396S"
+		]
+	},
+	"version": 1
+}

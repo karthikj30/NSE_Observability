@@ -8,7 +8,7 @@ import os
 import sys
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 # Allow imports from repo root (monitoring package).
 _ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +31,7 @@ except ImportError:
     sync_metrics_from_db = lambda: None  # noqa: E731
     _METRICS_ENABLED = False
 from monitoring.infra import read_infra_metrics  # noqa: E402
+from monitoring.db import DATABASE_URL, SQLITE_PATH, _use_sqlite, db_cursor  # noqa: E402
 from monitoring.observability import (  # noqa: E402
     build_executive_overview,
     build_intelligence_payload,
@@ -69,11 +70,33 @@ PROJECT_ID_RE = re.compile(r"^/api/projects/(\d+)$")
 
 GRAFANA_HOST = os.getenv("GRAFANA_HOST", "127.0.0.1")
 GRAFANA_PORT = int(os.getenv("GRAFANA_PORT", "3000"))
+PROMETHEUS_HOST = os.getenv("PROMETHEUS_HOST", "127.0.0.1")
+PROMETHEUS_PORT = int(os.getenv("PROMETHEUS_PORT", "9090"))
 PORT = int(os.getenv("NSE_PORTAL_PORT", "3080"))
 PUBLIC_HOST = os.getenv("NSE_PUBLIC_HOST", "localhost:3080")
 PORTAL_ROOT = Path(__file__).resolve().parent
 GRAFANA_PREFIX = "/grafana"
 BASE_TAG = b'<base href="/grafana/">'
+DASHBOARD_DIRS = (
+    _ROOT / "grafana" / "dashboards",
+    _ROOT / ".data" / "grafana" / "dashboards",
+)
+MODEL_EXPR_RE = re.compile(r'model\s*(?:=|=~)\s*"([^"$]+)"')
+MODEL_TAG_EXCLUDES = {
+    "api-keys",
+    "llm",
+    "multi-model",
+    "nse",
+    "ollama",
+    "per-model",
+}
+DATABASE_TABLES = {
+    "teams": {"label": "Teams", "order": "id DESC"},
+    "projects": {"label": "Projects", "order": "id DESC"},
+    "api_keys": {"label": "API Keys / Users", "order": "id DESC"},
+    "usage_events": {"label": "Usage History", "order": "id DESC"},
+    "request_logs": {"label": "Recent Prompts / Request Logs", "order": "id DESC"},
+}
 
 HOP_BY_HOP = frozenset(
     {
@@ -92,6 +115,252 @@ LOCATION_RE = re.compile(
     r"^https?://(?:localhost|127\.0\.0\.1):3000(/.*)?$",
     re.IGNORECASE,
 )
+
+
+def _fetch_http_json(host: str, port: int, path: str, timeout: int = 4) -> object | None:
+    conn = http.client.HTTPConnection(host, port, timeout=timeout)
+    try:
+        conn.request("GET", path)
+        resp = conn.getresponse()
+        body = resp.read()
+        if resp.status != 200:
+            return None
+        return json.loads(body.decode("utf-8"))
+    except Exception:
+        return None
+    finally:
+        conn.close()
+
+
+def _is_model_candidate(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text:
+        return False
+    lowered = text.lower()
+    if lowered in MODEL_TAG_EXCLUDES or text in {"$__all", "$model", ".*", "All"}:
+        return False
+    if text.startswith("$") or any(ch.isspace() for ch in text):
+        return False
+    return bool(re.match(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$", text))
+
+
+def _add_model(models: dict[str, str], value: object) -> None:
+    if _is_model_candidate(value):
+        text = str(value).strip()
+        models.setdefault(text.lower(), text)
+
+
+def _extract_dashboard_models(obj: object, models: dict[str, str]) -> None:
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key == "expr" and isinstance(value, str):
+                for match in MODEL_EXPR_RE.finditer(value):
+                    _add_model(models, match.group(1))
+            elif key == "tags" and isinstance(value, list):
+                for tag in value:
+                    _add_model(models, tag)
+            _extract_dashboard_models(value, models)
+    elif isinstance(obj, list):
+        for item in obj:
+            _extract_dashboard_models(item, models)
+
+
+def _models_from_grafana_api(models: dict[str, str]) -> bool:
+    search = _fetch_http_json(GRAFANA_HOST, GRAFANA_PORT, "/api/search?query=LLM")
+    if not isinstance(search, list):
+        return False
+    found = False
+    for item in search:
+        if not isinstance(item, dict) or item.get("type") != "dash-db":
+            continue
+        for tag in item.get("tags") or []:
+            before = len(models)
+            _add_model(models, tag)
+            found = found or len(models) > before
+        uid = item.get("uid")
+        if not uid:
+            continue
+        dashboard = _fetch_http_json(
+            GRAFANA_HOST,
+            GRAFANA_PORT,
+            f"/api/dashboards/uid/{quote(str(uid), safe='')}",
+        )
+        if isinstance(dashboard, dict):
+            before = len(models)
+            _extract_dashboard_models(dashboard.get("dashboard", dashboard), models)
+            found = found or len(models) > before
+    return found
+
+
+def _models_from_dashboard_files(models: dict[str, str]) -> bool:
+    found = False
+    for dashboard_dir in DASHBOARD_DIRS:
+        if not dashboard_dir.exists():
+            continue
+        for path in dashboard_dir.glob("llm*.json"):
+            try:
+                dashboard = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            before = len(models)
+            _extract_dashboard_models(dashboard, models)
+            found = found or len(models) > before
+    return found
+
+
+def _models_from_prometheus(models: dict[str, str]) -> bool:
+    payload = _fetch_http_json(
+        PROMETHEUS_HOST,
+        PROMETHEUS_PORT,
+        "/api/v1/label/model/values",
+    )
+    values = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(values, list):
+        return False
+    before = len(models)
+    for value in values:
+        _add_model(models, value)
+    return len(models) > before
+
+
+def discover_model_choices() -> dict[str, object]:
+    models: dict[str, str] = {}
+    sources = []
+    if _models_from_grafana_api(models):
+        sources.append("grafana_api")
+    if _models_from_dashboard_files(models):
+        sources.append("grafana_dashboards")
+    if _models_from_prometheus(models):
+        sources.append("prometheus_label_values")
+    return {
+        "models": sorted(models.values(), key=lambda item: item.lower()),
+        "sources": sources,
+    }
+
+
+def _quote_ident(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _masked_database_url(url: str) -> str:
+    if not url:
+        return ""
+    return re.sub(r":([^:@/]+)@", ":****@", url)
+
+
+def _json_safe(value: object) -> object:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    if hasattr(value, "isoformat"):
+        return value.isoformat()  # type: ignore[attr-defined]
+    return str(value)
+
+
+def _row_dict(row: object, columns: list[str]) -> dict[str, object]:
+    if hasattr(row, "keys"):
+        return {col: _json_safe(row[col]) for col in row.keys()}  # type: ignore[index, union-attr]
+    return {col: _json_safe(value) for col, value in zip(columns, row)}  # type: ignore[arg-type]
+
+
+def database_overview() -> dict[str, object]:
+    sqlite = _use_sqlite()
+    tables: list[dict[str, object]] = []
+    with db_cursor() as cur:
+        if sqlite:
+            cur.execute(
+                """
+                SELECT name
+                FROM sqlite_master
+                WHERE type = 'table'
+                  AND name NOT LIKE 'sqlite_%'
+                ORDER BY name
+                """
+            )
+            table_names = [row[0] for row in cur.fetchall()]
+            for name in table_names:
+                cur.execute(f"SELECT COUNT(*) FROM {_quote_ident(name)}")
+                row = cur.fetchone()
+                tables.append({"name": name, "rows": int(row[0] if row else 0)})
+        else:
+            cur.execute(
+                """
+                SELECT table_name
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                  AND table_type = 'BASE TABLE'
+                ORDER BY table_name
+                """
+            )
+            table_names = [row[0] if not hasattr(row, "keys") else row["table_name"] for row in cur.fetchall()]
+            for name in table_names:
+                cur.execute(f"SELECT COUNT(*) FROM {_quote_ident(name)}")
+                row = cur.fetchone()
+                tables.append({"name": name, "rows": int(row[0] if row else 0)})
+
+    db_file = str(SQLITE_PATH.resolve()) if sqlite else ""
+    return {
+        "backend": db_backend_label(),
+        "storage": "SQLite file" if sqlite else "PostgreSQL",
+        "database_file": db_file,
+        "database_url": "" if sqlite else _masked_database_url(DATABASE_URL),
+        "tables": tables,
+        "primary_tables": ["teams", "projects", "api_keys", "usage_events", "request_logs"],
+    }
+
+
+def database_table_rows(table: str, limit: int = 200, offset: int = 0) -> dict[str, object]:
+    if table not in DATABASE_TABLES:
+        return {
+            "error": "unknown table",
+            "allowed_tables": list(DATABASE_TABLES.keys()),
+        }
+
+    limit = max(1, min(int(limit or 200), 1000))
+    offset = max(0, int(offset or 0))
+    sqlite = _use_sqlite()
+    quoted = _quote_ident(table)
+    with db_cursor() as cur:
+        if sqlite:
+            cur.execute(f"PRAGMA table_info({quoted})")
+            columns = [row[1] for row in cur.fetchall()]
+        else:
+            cur.execute(
+                """
+                SELECT column_name
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = %s
+                ORDER BY ordinal_position
+                """,
+                (table,),
+            )
+            columns = [row[0] if not hasattr(row, "keys") else row["column_name"] for row in cur.fetchall()]
+
+        cur.execute(f"SELECT COUNT(*) FROM {quoted}")
+        count_row = cur.fetchone()
+        total_rows = int(count_row[0] if count_row else 0)
+
+        order_by = DATABASE_TABLES[table]["order"]
+        ph = "?" if sqlite else "%s"
+        cur.execute(
+            f"SELECT * FROM {quoted} ORDER BY {order_by} LIMIT {ph} OFFSET {ph}",
+            (limit, offset),
+        )
+        rows = [_row_dict(row, columns) for row in cur.fetchall()]
+
+    return {
+        "table": table,
+        "label": DATABASE_TABLES[table]["label"],
+        "columns": columns,
+        "rows": rows,
+        "total_rows": total_rows,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
 class PortalHandler(SimpleHTTPRequestHandler):
@@ -180,6 +449,23 @@ class PortalHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/keys":
             self._send_json(200, {"keys": list_api_keys()})
+            return
+
+        if path == "/api/models":
+            self._send_json(200, discover_model_choices())
+            return
+
+        if path == "/api/database":
+            self._send_json(200, database_overview())
+            return
+
+        if path == "/api/database/table":
+            qs = parse_qs(parsed.query)
+            table = (qs.get("table") or ["usage_events"])[0]
+            limit = int((qs.get("limit") or ["200"])[0])
+            offset = int((qs.get("offset") or ["0"])[0])
+            payload = database_table_rows(table, limit=limit, offset=offset)
+            self._send_json(404 if "error" in payload else 200, payload)
             return
 
         if path.startswith("/api/usage/aggregate"):
@@ -336,6 +622,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
                 team_id=int(payload.get("team_id") or 0),
                 project_id=int(payload.get("project_id") or 0),
                 model=(payload.get("model") or "tinyllama").strip(),
+                user_name=(payload.get("user_name") or payload.get("user") or "").strip(),
                 token_limit=int(payload.get("token_limit") or 1_000_000),
                 key_id=payload.get("key_id"),
                 api_secret=payload.get("api_secret"),

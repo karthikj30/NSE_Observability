@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS api_keys (
     secret_preview      TEXT NOT NULL,
     team_id             INTEGER NOT NULL REFERENCES teams(id),
     project_id          INTEGER NOT NULL REFERENCES projects(id),
+    user_name           TEXT,
     model               TEXT NOT NULL,
     token_limit         BIGINT NOT NULL DEFAULT 0,
     tokens_used         BIGINT NOT NULL DEFAULT 0,
@@ -32,6 +33,14 @@ CREATE TABLE IF NOT EXISTS api_keys (
     created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS user_name TEXT;
+
+UPDATE api_keys k
+SET user_name = p.name
+FROM projects p
+WHERE p.id = k.project_id
+  AND (k.user_name IS NULL OR k.user_name = '');
 
 CREATE TABLE IF NOT EXISTS usage_events (
     id                  BIGSERIAL PRIMARY KEY,

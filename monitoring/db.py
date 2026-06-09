@@ -83,6 +83,7 @@ def _init_sqlite() -> None:
                 secret_preview TEXT NOT NULL,
                 team_id INTEGER NOT NULL REFERENCES teams(id),
                 project_id INTEGER NOT NULL REFERENCES projects(id),
+                user_name TEXT,
                 model TEXT NOT NULL,
                 token_limit INTEGER NOT NULL DEFAULT 0,
                 tokens_used INTEGER NOT NULL DEFAULT 0,
@@ -131,7 +132,27 @@ def _init_sqlite() -> None:
             CREATE INDEX IF NOT EXISTS idx_request_logs_created ON request_logs(created_at DESC);
             """
         )
+    _ensure_sqlite_user_name_column()
     _seed_sqlite()
+
+
+def _ensure_sqlite_user_name_column() -> None:
+    with db_cursor() as cur:
+        cur.execute("PRAGMA table_info(api_keys)")
+        columns = {row[1] for row in cur.fetchall()}
+        if "user_name" not in columns:
+            cur.execute("ALTER TABLE api_keys ADD COLUMN user_name TEXT")
+        cur.execute(
+            """
+            UPDATE api_keys
+            SET user_name = (
+                SELECT projects.name
+                FROM projects
+                WHERE projects.id = api_keys.project_id
+            )
+            WHERE user_name IS NULL OR user_name = ''
+            """
+        )
 
 
 def _seed_sqlite() -> None:
@@ -245,12 +266,13 @@ def _seed_sqlite() -> None:
             cur.execute(
                 """
                 INSERT INTO api_keys (
-                    key_id, secret_preview, team_id, project_id, model,
+                    key_id, secret_preview, team_id, project_id, user_name, model,
                     token_limit, tokens_used, status,
                     prompt_tokens, completion_tokens, total_tokens,
                     request_count, avg_latency_ms
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(key_id) DO UPDATE SET
+                    user_name=COALESCE(NULLIF(api_keys.user_name, ''), excluded.user_name),
                     tokens_used=excluded.tokens_used,
                     prompt_tokens=excluded.prompt_tokens,
                     completion_tokens=excluded.completion_tokens,
@@ -265,6 +287,7 @@ def _seed_sqlite() -> None:
                     secret_preview,
                     team_row[0],
                     project_row[0],
+                    project_name,
                     model,
                     token_limit,
                     tokens_used,

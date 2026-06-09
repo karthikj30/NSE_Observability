@@ -26,6 +26,11 @@ function showApiHint(el, msg) {
 function buildFallbackExecutive(keys, infra) {
   const totalRequests = keys.reduce((s, k) => s + (k.request_count || 0), 0);
   const totalTokens = keys.reduce((s, k) => s + (k.total_tokens || 0), 0);
+  const totalTokenLimit = keys.reduce((s, k) => s + (k.token_limit || 0), 0);
+  const tokensRemaining = keys.reduce((s, k) => s + (k.remaining || 0), 0);
+  const tokenBudgetUsedPercent = totalTokenLimit
+    ? Math.round((totalTokens / totalTokenLimit) * 1000) / 10
+    : 0;
   let weightedLat = 0;
   let latCount = 0;
   keys.forEach((k) => {
@@ -51,6 +56,9 @@ function buildFallbackExecutive(keys, infra) {
     active_api_keys: activeKeys,
     total_requests: totalRequests,
     total_tokens: totalTokens,
+    total_token_limit: totalTokenLimit,
+    tokens_remaining: tokensRemaining,
+    token_budget_used_percent: tokenBudgetUsedPercent,
     requests_today: totalRequests,
     tokens_today: totalTokens,
     avg_latency_ms: avgLatency,
@@ -182,9 +190,12 @@ function renderExecutive(exec) {
     execGrid.innerHTML = `
       <div class="ent-kpi"><span>Requests Today</span><strong>${(exec.requests_today ?? 0).toLocaleString()}</strong></div>
       <div class="ent-kpi"><span>Tokens Today</span><strong>${(exec.tokens_today ?? 0).toLocaleString()}</strong></div>
-      <div class="ent-kpi"><span>Success %</span><strong>${exec.success_rate ?? 100}%</strong></div>
-      <div class="ent-kpi"><span>Avg Latency</span><strong>${exec.avg_latency_ms ?? 0} ms</strong></div>
-      <div class="ent-kpi"><span>Cost Estimate</span><strong>$${(exec.cost_estimate_usd ?? 0).toFixed(4)}</strong></div>
+      <div class="ent-kpi"><span>Tokens Remaining</span><strong>${(exec.tokens_remaining ?? 0).toLocaleString()}</strong></div>
+      <div class="ent-kpi"><span>Token Budget Used</span><strong>${exec.token_budget_used_percent ?? 0}%</strong></div>
+      <div class="ent-kpi"><span>Total Token Limit</span><strong>${(exec.total_token_limit ?? 0).toLocaleString()}</strong></div>
+      <div class="ent-kpi"><span>Active API Keys</span><strong>${exec.active_api_keys ?? 0}</strong></div>
+      <div class="ent-kpi"><span>Success Rate</span><strong>${exec.success_rate ?? 100}%</strong></div>
+      <div class="ent-kpi"><span>Failure Count</span><strong>${exec.failure_count ?? 0}</strong></div>
       <div class="ent-kpi"><span>Most Used Model</span><strong>${escHtml(exec.most_used_model || "—")}</strong></div>
       <div class="ent-kpi"><span>Most Active Team</span><strong>${escHtml(exec.most_active_team || "—")}</strong></div>
       <div class="ent-kpi"><span>Most Active Project</span><strong>${escHtml(exec.most_active_project || "—")}</strong></div>

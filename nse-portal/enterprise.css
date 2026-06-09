@@ -5,12 +5,19 @@
 }
 
 .ent-section-title {
-  font-size: 0.7rem;
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin: 0 0 0.75rem;
+}
+
+.ent-subsection-title {
+  margin: 0 0 0.75rem;
+  color: var(--text-soft);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .ent-banner {
@@ -34,13 +41,13 @@
 }
 
 .ent-banner__status {
-  font-size: 1.1rem;
+  font-size: 1.22rem;
   font-weight: 700;
   color: var(--text);
 }
 
 .ent-banner__item {
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--text-muted);
 }
 
@@ -57,15 +64,15 @@
 }
 
 .ent-kpi-grid {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 
 .ent-exec-grid {
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 }
 
 .ent-kpi {
-  padding: 1rem;
+  padding: 1.1rem 1.15rem;
   border-radius: 14px;
   background: var(--ent-glass);
   border: 1px solid var(--ent-glass-border);
@@ -80,7 +87,7 @@
 
 .ent-kpi span {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -88,13 +95,13 @@
 }
 
 .ent-kpi strong {
-  font-size: 1.35rem;
+  font-size: 1.7rem;
   font-weight: 700;
   color: var(--text);
 }
 
 .ent-kpi--health strong {
-  font-size: 1.75rem;
+  font-size: 1.95rem;
   color: var(--ent-accent);
 }
 
@@ -157,7 +164,7 @@ html[data-theme="dark"] .ent-anomaly--warning {
 
 .ent-card h3 {
   margin: 0 0 0.75rem;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -210,14 +217,14 @@ html[data-theme="dark"] .ent-anomaly--warning {
   display: flex;
   justify-content: space-between;
   padding: 0.4rem 0;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   border-bottom: 1px solid var(--ent-glass-border);
   color: var(--text);
 }
 
 .ent-empty {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 .ent-empty code {

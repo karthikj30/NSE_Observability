@@ -364,3 +364,514 @@ time=2026-06-05T17:50:44.371+05:30 level=INFO source=head.go:1508 msg="Head GC s
 time=2026-06-05T17:50:44.375+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=4.135139ms
 time=2026-06-05T17:50:44.375+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=30 to_segment=32 mint=1780574400000
 time=2026-06-05T17:50:44.431+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=30 last=32 duration=56.40103ms
+time=2026-06-08T16:22:16.156+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:22:16.157+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:22:16.157+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:22:16.157+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:22:16.157+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:22:16.250+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:22:16.250+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:22:16.251+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780552800000 ulid=01KT8ZYWYCSXB0Y3G0W62CDMA6
+time=2026-06-08T16:22:16.251+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780552801580 maxt=1780560000000 ulid=01KT8ZYXC2DHAMWXVHWWFR4KDP
+time=2026-06-08T16:22:16.251+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:22:16.251+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780560000000 maxt=1780567200000 ulid=01KTBT4Q7QPVN8DV5VT3GZAS2W
+time=2026-06-08T16:22:16.251+05:30 level=WARN source=dir_locker.go:75 msg="A lockfile from a previous execution already existed. It was replaced" component=tsdb file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/prometheus/lock
+time=2026-06-08T16:22:16.252+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:22:16.252+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:22:16.254+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:22:16.254+05:30 level=ERROR source=head.go:770 msg="Loading on-disk chunks failed" component=tsdb err="iterate on-disk chunks: out of sequence m-mapped chunk for series ref 1296, last chunk: [1780661401496, 1780661996495], new: [1780660461496, 1780660796496]"
+time=2026-06-08T16:22:16.254+05:30 level=INFO source=head.go:1050 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:22:16.256+05:30 level=INFO source=head.go:1056 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:22:16.256+05:30 level=INFO source=head.go:1059 msg="Deletion of corrupted mmap chunk files failed, discarding chunk files completely" component=tsdb err="cannot handle error: iterate on-disk chunks: out of sequence m-mapped chunk for series ref 1296, last chunk: [1780661401496, 1780661996495], new: [1780660461496, 1780660796496]"
+time=2026-06-08T16:22:16.256+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=2.513343ms
+time=2026-06-08T16:22:16.256+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:22:16.279+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:22:16.282+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=33 maxSegment=36 duration=2.412308ms
+time=2026-06-08T16:22:16.282+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=34 maxSegment=36 duration=204.422µs
+time=2026-06-08T16:22:16.296+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=35 maxSegment=36 duration=14.022819ms
+time=2026-06-08T16:22:16.297+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=36 maxSegment=36 duration=360.049µs
+time=2026-06-08T16:22:16.297+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=23.04939ms wal_replay_duration=17.178243ms wbl_replay_duration=172ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=2.513343ms total_replay_duration=42.767324ms
+time=2026-06-08T16:22:16.298+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:22:16.299+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:22:16.299+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:22:16.299+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:22:16.338+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=20.317µs remote_storage=1.456µs web_handler=400ns query_engine=902ns scrape=37.401609ms scrape_sd=89.925µs notify=2.694µs notify_sd=1.408µs rules=1.920796ms tracing=8.565µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=39.660584ms
+time=2026-06-08T16:22:16.338+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:22:16.338+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T16:22:21.498+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:22:21.527+05:30 level=INFO source=compact.go:627 msg="write block completed" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S duration=29.407574ms ooo=false
+time=2026-06-08T16:22:21.528+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T16:22:21.529+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=1.578048ms
+time=2026-06-08T16:22:21.530+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:22:21.568+05:30 level=INFO source=compact.go:627 msg="write block completed" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H duration=38.385694ms ooo=false
+time=2026-06-08T16:22:21.568+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T16:22:21.571+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=2.949961ms
+time=2026-06-08T16:22:21.571+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=33 to_segment=34 mint=1780668000000
+time=2026-06-08T16:22:21.581+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=33 last=34 duration=10.03741ms
+time=2026-06-08T16:22:21.631+05:30 level=INFO source=compact.go:562 msg="compact blocks" component=tsdb count=2 mint=1780552801580 maxt=1780567200000 ulid=01KTKDSC6EDHXFW3ZC1C62C2D8 sources="[01KT8ZYXC2DHAMWXVHWWFR4KDP 01KTBT4Q7QPVN8DV5VT3GZAS2W]" duration=49.447847ms
+time=2026-06-08T16:22:21.634+05:30 level=INFO source=db.go:2077 msg="Deleting obsolete block" component=tsdb block=01KTBT4Q7QPVN8DV5VT3GZAS2W
+time=2026-06-08T16:22:21.635+05:30 level=INFO source=db.go:2077 msg="Deleting obsolete block" component=tsdb block=01KT8ZYXC2DHAMWXVHWWFR4KDP
+time=2026-06-08T16:22:22.013+05:30 level=INFO source=compact.go:562 msg="compact blocks" component=tsdb count=2 mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ sources="[01KT8ZYWYCSXB0Y3G0W62CDMA6 01KTKDSC6EDHXFW3ZC1C62C2D8]" duration=377.347164ms
+time=2026-06-08T16:22:22.074+05:30 level=INFO source=db.go:2077 msg="Deleting obsolete block" component=tsdb block=01KT8ZYWYCSXB0Y3G0W62CDMA6
+time=2026-06-08T16:22:22.076+05:30 level=INFO source=db.go:2077 msg="Deleting obsolete block" component=tsdb block=01KTKDSC6EDHXFW3ZC1C62C2D8
+time=2026-06-08T16:23:19.186+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T16:23:19.186+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T16:23:19.191+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T16:23:19.603+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:23:19.603+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:23:19.603+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:23:19.603+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:23:19.603+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:23:19.696+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:23:19.697+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:23:19.699+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:23:19.699+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=278.009µs
+time=2026-06-08T16:23:19.699+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:23:19.701+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:23:19.709+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=35 maxSegment=38 duration=8.858085ms
+time=2026-06-08T16:23:19.710+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=36 maxSegment=38 duration=193.221µs
+time=2026-06-08T16:23:19.711+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=37 maxSegment=38 duration=1.505743ms
+time=2026-06-08T16:23:19.712+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=38 maxSegment=38 duration=213.108µs
+time=2026-06-08T16:23:19.712+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=1.434242ms wal_replay_duration=10.906266ms wbl_replay_duration=133ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=278.009µs total_replay_duration=12.648147ms
+time=2026-06-08T16:23:19.713+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:23:19.713+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:23:19.713+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:23:19.713+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:23:19.714+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=17.864µs remote_storage=1.285µs web_handler=413ns query_engine=682ns scrape=633.783µs scrape_sd=30.226µs notify=1.016µs notify_sd=934ns rules=559.086µs tracing=4.357µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=1.410162ms
+time=2026-06-08T16:23:19.714+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:23:19.714+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T16:23:24.644+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780668000000 maxt=1780675200000 ulid=01KTKDV9S4TZ4RPYA0W0FY6SD3
+time=2026-06-08T16:23:24.654+05:30 level=INFO source=compact.go:618 msg="write block resulted in empty block" component=tsdb mint=1780668000000 maxt=1780675200000 duration=10.175101ms
+time=2026-06-08T16:23:24.654+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T16:23:24.656+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=1.32689ms
+time=2026-06-08T16:23:24.656+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=35 to_segment=36 mint=1780675200000
+time=2026-06-08T16:23:24.667+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=35 last=36 duration=10.774758ms
+time=2026-06-08T16:34:38.311+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T16:34:38.320+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T16:34:38.322+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T16:34:38.327+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T16:34:38.328+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T16:34:38.834+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:34:38.835+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:34:38.835+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:34:38.835+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:34:38.835+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:34:38.916+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:34:38.917+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:34:38.917+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:34:38.917+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:34:38.917+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:34:38.917+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T16:34:38.918+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:34:38.918+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:34:38.933+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:34:38.933+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=197.662µs
+time=2026-06-08T16:34:38.933+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:34:38.937+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:34:38.941+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=37 maxSegment=40 duration=3.431499ms
+time=2026-06-08T16:34:38.941+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=38 maxSegment=40 duration=222.728µs
+time=2026-06-08T16:34:38.963+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=39 maxSegment=40 duration=21.566859ms
+time=2026-06-08T16:34:38.964+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=40 maxSegment=40 duration=1.212492ms
+time=2026-06-08T16:34:38.964+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=4.312757ms wal_replay_duration=26.809204ms wbl_replay_duration=331ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=197.662µs total_replay_duration=31.352594ms
+time=2026-06-08T16:34:38.967+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:34:38.967+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:34:38.967+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:34:38.967+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:34:38.970+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=52.251µs remote_storage=1.805µs web_handler=546ns query_engine=1.1µs scrape=1.831507ms scrape_sd=69.81µs notify=1.113µs notify_sd=727ns rules=1.049532ms tracing=5.868µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=3.312981ms
+time=2026-06-08T16:34:38.970+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:34:38.970+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T16:34:39.644+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780668000000 maxt=1780675200000 ulid=01KTKEFWYWBEB914AQBBFAQ378
+time=2026-06-08T16:34:39.655+05:30 level=INFO source=compact.go:618 msg="write block resulted in empty block" component=tsdb mint=1780668000000 maxt=1780675200000 duration=11.119156ms
+time=2026-06-08T16:34:39.655+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T16:34:39.656+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=1.003526ms
+time=2026-06-08T16:34:39.656+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=37 to_segment=38 mint=1780675200000
+time=2026-06-08T16:34:39.663+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=37 last=38 duration=6.700479ms
+time=2026-06-08T16:51:06.252+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T16:51:06.252+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T16:51:06.258+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T16:51:06.258+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T16:51:06.258+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T16:51:06.258+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T16:51:06.258+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T16:51:06.259+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T16:51:06.259+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T16:51:06.721+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:51:06.721+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:51:06.721+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:51:06.721+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:51:06.722+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:51:06.814+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:51:06.815+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:51:06.815+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:51:06.815+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:51:06.815+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:51:06.815+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T16:51:06.817+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:51:06.817+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:51:06.818+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:51:06.818+05:30 level=ERROR source=head.go:770 msg="Loading on-disk chunks failed" component=tsdb err="iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780915943084, 1780916558085], new: [1780915943084, 1780916558085]"
+time=2026-06-08T16:51:06.818+05:30 level=INFO source=head.go:1050 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:51:06.821+05:30 level=INFO source=head.go:1056 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:51:06.821+05:30 level=INFO source=head.go:1059 msg="Deletion of corrupted mmap chunk files failed, discarding chunk files completely" component=tsdb err="cannot handle error: iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780915943084, 1780916558085], new: [1780915943084, 1780916558085]"
+time=2026-06-08T16:51:06.821+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=3.042311ms
+time=2026-06-08T16:51:06.821+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:51:06.824+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:51:06.838+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=39 maxSegment=42 duration=14.057716ms
+time=2026-06-08T16:51:06.839+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=40 maxSegment=42 duration=209.724µs
+time=2026-06-08T16:51:06.847+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=41 maxSegment=42 duration=8.259889ms
+time=2026-06-08T16:51:06.848+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=42 maxSegment=42 duration=549.399µs
+time=2026-06-08T16:51:06.848+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=3.075653ms wal_replay_duration=23.355348ms wbl_replay_duration=378ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=3.042311ms total_replay_duration=29.496904ms
+time=2026-06-08T16:51:06.850+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:51:06.850+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:51:06.850+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:51:06.850+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:51:06.908+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=42.742µs remote_storage=2.221µs web_handler=670ns query_engine=954ns scrape=54.302756ms scrape_sd=161.854µs notify=3.318µs notify_sd=2.402µs rules=2.896838ms tracing=12.193µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=57.727802ms
+time=2026-06-08T16:51:06.908+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:51:06.908+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T16:52:14.625+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T16:52:14.625+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T16:52:14.629+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T16:52:22.741+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:52:22.741+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:52:22.741+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:52:22.741+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:52:22.741+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:52:22.832+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T16:52:22.833+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:52:22.833+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:52:22.835+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:52:22.835+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=310.716µs
+time=2026-06-08T16:52:22.835+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:52:22.839+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:52:22.850+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=39 maxSegment=43 duration=10.564611ms
+time=2026-06-08T16:52:22.851+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=40 maxSegment=43 duration=448.456µs
+time=2026-06-08T16:52:22.858+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=41 maxSegment=43 duration=7.290929ms
+time=2026-06-08T16:52:22.859+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=42 maxSegment=43 duration=977.401µs
+time=2026-06-08T16:52:22.859+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=43 maxSegment=43 duration=192.042µs
+time=2026-06-08T16:52:22.859+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=4.253031ms wal_replay_duration=19.701265ms wbl_replay_duration=229ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=310.716µs total_replay_duration=24.288499ms
+time=2026-06-08T16:52:22.861+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:52:22.861+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:52:22.861+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:52:22.861+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:52:22.863+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=26.805µs remote_storage=1.642µs web_handler=386ns query_engine=608ns scrape=794.74µs scrape_sd=41.459µs notify=1.111µs notify_sd=497ns rules=748.956µs tracing=6.195µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=1.814731ms
+time=2026-06-08T16:52:22.863+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:52:22.863+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T16:52:24.645+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780668000000 maxt=1780675200000 ulid=01KTKFGD05G0GH0KMYKHW1RCTS
+time=2026-06-08T16:52:24.666+05:30 level=INFO source=compact.go:618 msg="write block resulted in empty block" component=tsdb mint=1780668000000 maxt=1780675200000 duration=21.292959ms
+time=2026-06-08T16:52:24.666+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T16:52:24.670+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=4.042537ms
+time=2026-06-08T16:52:24.671+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=39 to_segment=41 mint=1780675200000
+time=2026-06-08T16:52:24.695+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=39 last=41 duration=24.835684ms
+time=2026-06-08T16:59:26.426+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T16:59:26.426+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T16:59:26.427+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T16:59:26.433+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T16:59:26.433+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T16:59:26.433+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T16:59:26.433+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T16:59:26.433+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T16:59:26.434+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T16:59:26.434+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T16:59:26.887+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T16:59:26.888+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T16:59:26.888+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T16:59:26.888+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T16:59:26.888+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T16:59:26.980+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T16:59:26.981+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T16:59:26.981+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T16:59:26.981+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T16:59:26.981+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T16:59:26.981+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T16:59:26.982+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T16:59:26.982+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T16:59:26.983+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T16:59:26.984+05:30 level=ERROR source=head.go:770 msg="Loading on-disk chunks failed" component=tsdb err="iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780916563085, 1780917188084], new: [1780915943084, 1780916558085]"
+time=2026-06-08T16:59:26.984+05:30 level=INFO source=head.go:1050 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:59:26.986+05:30 level=INFO source=head.go:1056 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T16:59:26.986+05:30 level=INFO source=head.go:1059 msg="Deletion of corrupted mmap chunk files failed, discarding chunk files completely" component=tsdb err="cannot handle error: iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780916563085, 1780917188084], new: [1780915943084, 1780916558085]"
+time=2026-06-08T16:59:26.987+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=3.302635ms
+time=2026-06-08T16:59:26.987+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T16:59:27.012+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T16:59:27.013+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=42 maxSegment=45 duration=1.209126ms
+time=2026-06-08T16:59:27.013+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=43 maxSegment=45 duration=172.322µs
+time=2026-06-08T16:59:27.020+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=44 maxSegment=45 duration=6.361478ms
+time=2026-06-08T16:59:27.020+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=45 maxSegment=45 duration=448.695µs
+time=2026-06-08T16:59:27.020+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=25.13323ms wal_replay_duration=8.377763ms wbl_replay_duration=251ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=3.302635ms total_replay_duration=36.840441ms
+time=2026-06-08T16:59:27.022+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T16:59:27.022+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T16:59:27.022+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T16:59:27.022+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T16:59:27.024+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=24.957µs remote_storage=1.665µs web_handler=577ns query_engine=528ns scrape=924.364µs scrape_sd=43.141µs notify=1.206µs notify_sd=612ns rules=851.178µs tracing=5.891µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=2.022348ms
+time=2026-06-08T16:59:27.024+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T16:59:27.024+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T17:33:05.879+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T17:33:05.879+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T17:33:05.879+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T17:33:05.879+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T17:33:05.879+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T17:33:05.880+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T17:33:05.886+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T17:33:06.331+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T17:33:06.331+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T17:33:06.331+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T17:33:06.331+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T17:33:06.331+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T17:33:06.416+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T17:33:06.417+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T17:33:06.417+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T17:33:06.417+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T17:33:06.417+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T17:33:06.417+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T17:33:06.420+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T17:33:06.420+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T17:33:06.422+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T17:33:06.423+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=992.774µs
+time=2026-06-08T17:33:06.423+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T17:33:06.474+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T17:33:06.475+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=42 maxSegment=46 duration=1.364993ms
+time=2026-06-08T17:33:06.475+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=43 maxSegment=46 duration=265.767µs
+time=2026-06-08T17:33:06.483+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=44 maxSegment=46 duration=7.500527ms
+time=2026-06-08T17:33:06.521+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=45 maxSegment=46 duration=38.326943ms
+time=2026-06-08T17:33:06.522+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=46 maxSegment=46 duration=816.934µs
+time=2026-06-08T17:33:06.522+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=50.684227ms wal_replay_duration=48.682586ms wbl_replay_duration=150ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=992.774µs total_replay_duration=100.399282ms
+time=2026-06-08T17:33:06.524+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T17:33:06.524+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T17:33:06.524+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T17:33:06.525+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T17:33:06.582+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=33.692µs remote_storage=1.544µs web_handler=443ns query_engine=839ns scrape=55.555608ms scrape_sd=119.494µs notify=2.585µs notify_sd=1.428µs rules=1.80204ms tracing=9.938µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=57.804652ms
+time=2026-06-08T17:33:06.582+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T17:33:06.582+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T17:33:09.645+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780668000000 maxt=1780675200000 ulid=01KTKHV0PD1J28XPC1EQD7J18Y
+time=2026-06-08T17:33:09.670+05:30 level=INFO source=compact.go:618 msg="write block resulted in empty block" component=tsdb mint=1780668000000 maxt=1780675200000 duration=24.556159ms
+time=2026-06-08T17:33:09.671+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T17:33:09.675+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=4.492507ms
+time=2026-06-08T17:33:09.675+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=42 to_segment=44 mint=1780675200000
+time=2026-06-08T17:33:09.704+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=42 last=44 duration=28.810097ms
+time=2026-06-08T17:34:20.636+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T17:34:20.636+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T17:34:20.641+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T17:34:21.089+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T17:34:21.089+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T17:34:21.090+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T17:34:21.090+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T17:34:21.090+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T17:34:21.183+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T17:34:21.183+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T17:34:21.184+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T17:34:21.184+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T17:34:21.184+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T17:34:21.184+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T17:34:21.186+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T17:34:21.186+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T17:34:21.188+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T17:34:21.189+05:30 level=ERROR source=head.go:770 msg="Loading on-disk chunks failed" component=tsdb err="iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780919958084, 1780919998084], new: [1780915943084, 1780916558085]"
+time=2026-06-08T17:34:21.189+05:30 level=INFO source=head.go:1050 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T17:34:21.194+05:30 level=INFO source=head.go:1056 msg="Deleting mmapped chunk files" component=tsdb
+time=2026-06-08T17:34:21.194+05:30 level=INFO source=head.go:1059 msg="Deletion of corrupted mmap chunk files failed, discarding chunk files completely" component=tsdb err="cannot handle error: iterate on-disk chunks: out of sequence m-mapped chunk for series ref 181, last chunk: [1780919958084, 1780919998084], new: [1780915943084, 1780916558085]"
+time=2026-06-08T17:34:21.194+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=6.459235ms
+time=2026-06-08T17:34:21.194+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T17:34:21.242+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T17:34:21.272+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=45 maxSegment=48 duration=29.632231ms
+time=2026-06-08T17:34:21.273+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=46 maxSegment=48 duration=874.143µs
+time=2026-06-08T17:34:21.274+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=47 maxSegment=48 duration=1.361306ms
+time=2026-06-08T17:34:21.274+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=48 maxSegment=48 duration=171.717µs
+time=2026-06-08T17:34:21.274+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=47.89131ms wal_replay_duration=32.286366ms wbl_replay_duration=155ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=6.459235ms total_replay_duration=86.671165ms
+time=2026-06-08T17:34:21.276+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T17:34:21.276+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T17:34:21.276+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T17:34:21.277+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T17:34:21.280+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=60.661µs remote_storage=1.891µs web_handler=622ns query_engine=824ns scrape=1.831246ms scrape_sd=107.505µs notify=5.354µs notify_sd=952ns rules=1.405796ms tracing=3.03µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=3.812022ms
+time=2026-06-08T17:34:21.280+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T17:34:21.280+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T17:48:45.740+05:30 level=WARN source=main.go:1221 msg="Received an OS signal, exiting gracefully..." signal=terminated
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1246 msg="Stopping scrape discovery manager..."
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1260 msg="Stopping notify discovery manager..."
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1275 msg="Stopping rule manager manager..."
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=manager.go:223 msg="Stopping rule manager..." component="rule manager"
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=manager.go:239 msg="Rule manager stopped" component="rule manager"
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1299 msg="Stopping scrape manager..."
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1256 msg="Notify discovery manager stopped"
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1314 msg="Stopping tracing manager..."
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1271 msg="Rule manager stopped"
+time=2026-06-08T17:48:45.741+05:30 level=INFO source=main.go:1310 msg="Tracing manager stopped"
+time=2026-06-08T17:48:45.740+05:30 level=INFO source=main.go:1242 msg="Scrape discovery manager stopped"
+time=2026-06-08T17:48:45.741+05:30 level=INFO source=main.go:1399 msg="Stopping reloaders..."
+time=2026-06-08T17:48:45.741+05:30 level=INFO source=main.go:1291 msg="Scrape manager stopped"
+time=2026-06-08T17:48:45.741+05:30 level=INFO source=main.go:1488 msg="Stopping storage..."
+time=2026-06-08T17:48:45.741+05:30 level=INFO source=main.go:1391 msg="Reloaders stopped"
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1566 msg="Stopping web handler..."
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1589 msg="Stopping notifier manager..."
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=manager.go:321 msg="Stopping notification manager..." component=notifier
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1484 msg="TSDB stopped"
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1585 msg="Notifier manager stopped"
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1562 msg="Web handler stopped"
+time=2026-06-08T17:48:45.750+05:30 level=INFO source=main.go:1600 msg="See you next time!"
+time=2026-06-08T17:48:46.212+05:30 level=INFO source=main.go:1708 msg="updated GOGC" old=100 new=75
+time=2026-06-08T17:48:46.212+05:30 level=INFO source=main.go:773 msg="Leaving GOMAXPROCS=16: CPU quota undefined" component=automaxprocs
+time=2026-06-08T17:48:46.212+05:30 level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=14801832345 previous=9223372036854775807
+time=2026-06-08T17:48:46.213+05:30 level=INFO source=main.go:880 msg="Starting Prometheus Server" mode=server version="(version=3.12.0, branch=HEAD, revision=9f27dffc1f93ca23287972f632025879f2d1c658)"
+time=2026-06-08T17:48:46.213+05:30 level=INFO source=main.go:885 msg="operational information" build_context="(go=go1.26.3, platform=linux/amd64, user=root@2f9dfa1df447, date=20260528-15:49:37, tags=netgo,builtinassets)" host_details="(Linux 7.0.10-101.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC Wed May 27 14:05:53 UTC 2026 x86_64 fedora (none))" fd_limits="(soft=524288, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=web.go:718 msg="Start listening for connections" component=web address=:9090
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=main.go:1440 msg="Starting TSDB ..."
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780467832714 maxt=1780495200000 ulid=01KT8ZYYPWXW0A5ZGBRTSNCSTP
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660460788 maxt=1780660800000 ulid=01KTKDSC3TE452VTGQ3CMM396S
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780660800788 maxt=1780668000000 ulid=01KTKDSC4TDRXHBH9MQK4N148H
+time=2026-06-08T17:48:46.301+05:30 level=INFO source=repair.go:54 msg="Found healthy block" component=tsdb mint=1780550581401 maxt=1780567200000 ulid=01KTKDSC84PTAZAVVXB43EXXYZ
+time=2026-06-08T17:48:46.303+05:30 level=INFO source=tls_config.go:354 msg="Listening on" component=web address=[::]:9090
+time=2026-06-08T17:48:46.303+05:30 level=INFO source=tls_config.go:357 msg="TLS is disabled." component=web http2=false address=[::]:9090
+time=2026-06-08T17:48:46.305+05:30 level=INFO source=head.go:701 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+time=2026-06-08T17:48:46.306+05:30 level=INFO source=head.go:787 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=1.19315ms
+time=2026-06-08T17:48:46.306+05:30 level=INFO source=head.go:795 msg="Replaying WAL, this may take a while" component=tsdb
+time=2026-06-08T17:48:46.353+05:30 level=INFO source=head.go:854 msg="WAL checkpoint loaded" component=tsdb
+time=2026-06-08T17:48:46.377+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=45 maxSegment=49 duration=24.664423ms
+time=2026-06-08T17:48:46.378+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=46 maxSegment=49 duration=341.832µs
+time=2026-06-08T17:48:46.379+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=47 maxSegment=49 duration=962.363µs
+time=2026-06-08T17:48:46.387+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=48 maxSegment=49 duration=7.682126ms
+time=2026-06-08T17:48:46.387+05:30 level=INFO source=head.go:890 msg="WAL segment loaded" component=tsdb segment=49 maxSegment=49 duration=373.593µs
+time=2026-06-08T17:48:46.387+05:30 level=INFO source=head.go:927 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=46.460355ms wal_replay_duration=34.375314ms wbl_replay_duration=291ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=1.19315ms total_replay_duration=82.083014ms
+time=2026-06-08T17:48:46.389+05:30 level=INFO source=main.go:1461 msg="filesystem information" fs_type=BTRFS_SUPER_MAGIC
+time=2026-06-08T17:48:46.389+05:30 level=INFO source=main.go:1464 msg="TSDB started"
+time=2026-06-08T17:48:46.389+05:30 level=INFO source=main.go:1662 msg="Loading configuration file" filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml
+time=2026-06-08T17:48:46.389+05:30 level=INFO source=main.go:1078 msg="TSDB retention updated" duration=15d size=0B percentage=0
+time=2026-06-08T17:48:46.399+05:30 level=INFO source=main.go:1701 msg="Completed loading of configuration file" db_storage=20.241µs remote_storage=1.495µs web_handler=379ns query_engine=827ns scrape=9.649661ms scrape_sd=49.422µs notify=825ns notify_sd=711ns rules=618.751µs tracing=2.829µs filename=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/prometheus/prometheus.yml totalDuration=10.512549ms
+time=2026-06-08T17:48:46.399+05:30 level=INFO source=main.go:1425 msg="Server is ready to receive web requests."
+time=2026-06-08T17:48:46.399+05:30 level=INFO source=manager.go:209 msg="Starting rule manager..." component="rule manager"
+time=2026-06-08T17:48:49.644+05:30 level=INFO source=compact.go:590 msg="write block started" component=tsdb mint=1780668000000 maxt=1780675200000 ulid=01KTKJQPNCC2B0CZDA3KQAEYFY
+time=2026-06-08T17:48:49.663+05:30 level=INFO source=compact.go:618 msg="write block resulted in empty block" component=tsdb mint=1780668000000 maxt=1780675200000 duration=19.256488ms
+time=2026-06-08T17:48:49.664+05:30 level=INFO source=head.go:1508 msg="Head GC started" component=tsdb caller=truncateMemory
+time=2026-06-08T17:48:49.667+05:30 level=INFO source=head.go:1512 msg="Head GC completed" component=tsdb caller=truncateMemory duration=3.354266ms
+time=2026-06-08T17:48:49.667+05:30 level=INFO source=checkpoint.go:109 msg="Creating checkpoint" component=tsdb from_segment=45 to_segment=47 mint=1780675200000
+time=2026-06-08T17:48:49.718+05:30 level=INFO source=head.go:1473 msg="WAL checkpoint complete" component=tsdb first=45 last=47 duration=50.371013ms

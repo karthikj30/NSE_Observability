@@ -9,4 +9,4 @@ providers:
     updateIntervalSeconds: 10
     allowUiUpdates: false
     options:
-      path: /home/vedant/Desktop/llm-monitoring-poc - linux p1/llm-monitoring-poc/grafana/dashboards
+      path: /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/dashboards

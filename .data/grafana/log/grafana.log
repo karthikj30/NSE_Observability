@@ -3492,3 +3492,636 @@ logger=tsdb.loki endpoint=queryData pluginId=loki dsName=Loki dsUID=loki uname= 
 logger=tsdb.loki endpoint=queryData pluginId=loki dsName=Loki dsUID=loki uname= fromAlert=false t=2026-06-05T18:16:08.058651423+05:30 level=info msg="Prepared request to Loki" duration=28.723µs queriesLength=1 stage=prepareRequest runInParallel=false
 logger=tsdb.loki endpoint=queryData pluginId=loki dsName=Loki dsUID=loki uname= fromAlert=false t=2026-06-05T18:16:08.06832619+05:30 level=info msg="Response received from loki" duration=9.431282ms stage=databaseRequest statusCode=200 contentLength= start=2026-06-05T12:16:07.97Z end=2026-06-05T12:46:07.971Z step=2s query="{job=\"ollama_exporter\"} | json" queryType=range direction=backward maxLines=1000 supportingQueryType=none lokiHost=localhost:3100 lokiPath=/loki/api/v1/query_range status=ok
 logger=tsdb.loki endpoint=queryData pluginId=loki dsName=Loki dsUID=loki uname= fromAlert=false t=2026-06-05T18:16:08.069174102+05:30 level=info msg="Response parsed from loki" duration=681.76µs metricDataplane=true framesLength=1 stage=parseResponse
+logger=settings t=2026-06-08T16:22:17.256545377+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:22:17+05:30
+logger=settings t=2026-06-08T16:22:17.256748706+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:22:17.256760519+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:22:17.256768634+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:22:17.256776858+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:22:17.256784788+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:22:17.256791727+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:22:17.256798361+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:22:17.25680644+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:22:17.256813399+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:22:17.256819908+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:22:17.256834017+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:22:17.256845028+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:22:17.256851825+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:22:17.256858567+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:22:17.256864993+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:22:17.256871283+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:22:17.256877987+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:22:17.256887797+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:22:17.256894779+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:22:17.256901277+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:22:17.256908002+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:22:17.256914377+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:22:17.25692212+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:22:17.257118763+05:30 level=info msg=FeatureToggles logsInfiniteScrolling=true logsContextDatasourceUi=true recoveryThreshold=true prometheusAzureOverrideAudience=true dashgpt=true lokiQueryHints=true formatString=true cloudWatchCrossAccountQuerying=true transformationsVariableSupport=true alertingNoDataErrorExecution=true publicDashboardsScene=true panelMonitoring=true logRowsPopoverMenu=true dashboardSceneSolo=true exploreMetrics=true alertingInsights=true publicDashboards=true dashboardSceneForViewers=true tlsMemcached=true cloudWatchNewLabelParsing=true accessControlOnCall=true groupToNestedTableTransformation=true lokiQuerySplitting=true recordedQueriesMulti=true promQLScope=true awsAsyncQueryCaching=true openSearchBackendFlowEnabled=true correlations=true notificationBanner=true annotationPermissionUpdate=true ssoSettingsApi=true influxdbBackendMigration=true angularDeprecationUI=true addFieldFromCalculationStatFunctions=true autoMigrateXYChartPanel=true pinNavItems=true logsExploreTableVisualisation=true cloudWatchRoundUpEndTime=true dataplaneFrontendFallback=true topnav=true dashboardScene=true transformationsRedesign=true alertingSimplifiedRouting=true managedPluginsInstall=true prometheusConfigOverhaulAuth=true kubernetesPlaylists=true lokiStructuredMetadata=true prometheusMetricEncyclopedia=true nestedFolders=true lokiMetricDataplane=true
+logger=sqlstore t=2026-06-08T16:22:17.257162179+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:22:17.257174329+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:22:17.261153144+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:22:17.26118795+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:22:17.269678089+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=326.994µs
+logger=migrator t=2026-06-08T16:22:17.270028234+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:22:17.270300332+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=renderer.manager t=2026-06-08T16:22:17.294522769+05:30 level=error msg="Failed to get renderer plugin sources" error="failed to open plugins path"
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:22:17.294962047+05:30 level=info msg="Restored cache from database" duration=371.198µs
+logger=plugin.store t=2026-06-08T16:22:17.297691852+05:30 level=info msg="Loading plugins..."
+logger=plugin.sources t=2026-06-08T16:22:17.29773401+05:30 level=error msg="Failed to load external plugins" error="failed to open plugins path"
+logger=plugins.registration t=2026-06-08T16:22:17.316679096+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:22:17.316718208+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugin.store t=2026-06-08T16:22:17.316789075+05:30 level=info msg="Plugins loaded" count=54 duration=19.097755ms
+logger=query_data t=2026-06-08T16:22:17.327836752+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:22:17.33232891+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:22:17.334791166+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:22:17.3424149+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:22:17.344314578+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:22:17.359608668+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:22:17.359657689+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:22:17.359666521+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:22:17.359675715+05:30 level=info msg="finished to provision alerting"
+logger=plugin.backgroundinstaller t=2026-06-08T16:22:17.360480126+05:30 level=info msg="Installing plugin" pluginId=grafana-lokiexplore-app version=
+logger=renderer.manager t=2026-06-08T16:22:17.360489132+05:30 level=error msg="Failed to get renderer plugin sources" error="failed to open plugins path"
+logger=grafanaStorageLogger t=2026-06-08T16:22:17.360636395+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T16:22:17.360640077+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:22:17.360746411+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=http.server t=2026-06-08T16:22:17.362244039+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=provisioning.dashboard t=2026-06-08T16:22:17.38014753+05:30 level=info msg="starting to provision dashboards"
+logger=ngalert.state.manager t=2026-06-08T16:22:17.464986418+05:30 level=info msg="State cache has been initialized" states=0 duration=104.345168ms
+logger=ngalert.scheduler t=2026-06-08T16:22:17.465033168+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:22:17.465119461+05:30 level=info msg=starting first_tick=2026-06-08T16:22:20+05:30
+logger=provisioning.dashboard t=2026-06-08T16:22:17.507812813+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T16:22:17.562475203+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:22:17.562839394+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:22:17.565190378+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana.update.checker t=2026-06-08T16:22:17.771150264+05:30 level=info msg="Update check succeeded" duration=410.452736ms
+logger=plugins.update.checker t=2026-06-08T16:22:17.983273551+05:30 level=info msg="Update check succeeded" duration=622.776449ms
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:22:18.185993138+05:30 level=info msg="Patterns update finished" duration=694.718847ms
+logger=plugin.installer t=2026-06-08T16:22:19.113239835+05:30 level=info msg="Installing plugin" pluginId=grafana-lokiexplore-app version=
+logger=installer.fs t=2026-06-08T16:22:19.199160717+05:30 level=info msg="Downloaded and extracted grafana-lokiexplore-app v1.0.10 zip successfully to /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins/grafana-lokiexplore-app"
+logger=plugins.registration t=2026-06-08T16:22:19.222957735+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.backgroundinstaller t=2026-06-08T16:22:19.2230005+05:30 level=info msg="Plugin successfully installed" pluginId=grafana-lokiexplore-app version= duration=1.862488345s
+logger=server t=2026-06-08T16:23:19.584017054+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T16:23:19.584235851+05:30 level=info msg="Closing tracing"
+logger=grafana-apiserver t=2026-06-08T16:23:19.584290961+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=ticker t=2026-06-08T16:23:19.584401131+05:30 level=info msg=stopped last_tick=2026-06-08T16:23:10+05:30
+logger=settings t=2026-06-08T16:23:20.981906432+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:23:20+05:30
+logger=settings t=2026-06-08T16:23:20.982114201+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:23:20.982127094+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:23:20.982134355+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:23:20.982141697+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:23:20.98215443+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:23:20.982166373+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:23:20.982173889+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:23:20.982180164+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:23:20.982186129+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:23:20.982193083+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:23:20.982200358+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:23:20.982207005+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:23:20.982213787+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:23:20.982219785+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:23:20.982225675+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:23:20.982231698+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:23:20.982238082+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:23:20.982247425+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:23:20.982253994+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:23:20.982260509+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:23:20.982267078+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:23:20.982273251+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:23:20.982279446+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:23:20.982460502+05:30 level=info msg=FeatureToggles awsAsyncQueryCaching=true logsContextDatasourceUi=true autoMigrateXYChartPanel=true dashboardSceneForViewers=true prometheusMetricEncyclopedia=true transformationsVariableSupport=true prometheusAzureOverrideAudience=true groupToNestedTableTransformation=true logsInfiniteScrolling=true cloudWatchRoundUpEndTime=true addFieldFromCalculationStatFunctions=true topnav=true lokiQueryHints=true lokiQuerySplitting=true ssoSettingsApi=true managedPluginsInstall=true pinNavItems=true transformationsRedesign=true publicDashboards=true panelMonitoring=true alertingNoDataErrorExecution=true dashboardSceneSolo=true cloudWatchNewLabelParsing=true kubernetesPlaylists=true dataplaneFrontendFallback=true tlsMemcached=true notificationBanner=true formatString=true lokiStructuredMetadata=true alertingInsights=true angularDeprecationUI=true exploreMetrics=true cloudWatchCrossAccountQuerying=true prometheusConfigOverhaulAuth=true annotationPermissionUpdate=true correlations=true logsExploreTableVisualisation=true recordedQueriesMulti=true lokiMetricDataplane=true logRowsPopoverMenu=true recoveryThreshold=true promQLScope=true dashgpt=true nestedFolders=true openSearchBackendFlowEnabled=true alertingSimplifiedRouting=true publicDashboardsScene=true dashboardScene=true accessControlOnCall=true influxdbBackendMigration=true
+logger=sqlstore t=2026-06-08T16:23:20.982514166+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:23:20.982527516+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:23:20.986432488+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:23:20.986457378+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:23:20.994776878+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=296.488µs
+logger=migrator t=2026-06-08T16:23:20.995098425+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:23:20.995343014+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:23:21.020781749+05:30 level=info msg="Restored cache from database" duration=318.342µs
+logger=plugin.store t=2026-06-08T16:23:21.021417158+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T16:23:21.041141382+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:23:21.041179192+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T16:23:21.078736602+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T16:23:21.078781149+05:30 level=info msg="Plugins loaded" count=55 duration=57.364291ms
+logger=query_data t=2026-06-08T16:23:21.090597408+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:23:21.094169066+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:23:21.09619806+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:23:21.102345473+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:23:21.104801024+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:23:21.121677605+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:23:21.12173499+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:23:21.121747638+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:23:21.121759691+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T16:23:21.121890408+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T16:23:21.122191045+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:23:21.122401301+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=http.server t=2026-06-08T16:23:21.124037981+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=ngalert.state.manager t=2026-06-08T16:23:21.1627768+05:30 level=info msg="State cache has been initialized" states=0 duration=40.584594ms
+logger=ngalert.scheduler t=2026-06-08T16:23:21.162827419+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:23:21.162874069+05:30 level=info msg=starting first_tick=2026-06-08T16:23:30+05:30
+logger=provisioning.dashboard t=2026-06-08T16:23:21.163845526+05:30 level=info msg="starting to provision dashboards"
+logger=provisioning.dashboard t=2026-06-08T16:23:21.170507566+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T16:23:21.254172489+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:23:21.25451953+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:23:21.255421669+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana.update.checker t=2026-06-08T16:23:21.56538394+05:30 level=info msg="Update check succeeded" duration=443.101971ms
+logger=plugins.update.checker t=2026-06-08T16:23:21.769820859+05:30 level=info msg="Update check succeeded" duration=647.868508ms
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:23:42.85991175+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=5 duration=5.513903ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:23:42.870886001+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=5 duration=5.754668ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:23:43.325105445+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.333871ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T16:23:43.544575866+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:24:03.363418633+05:30 level=error msg="Request error" error="Context.HTML - Error rendering template: index. You may need to build frontend assets \n write tcp 127.0.0.1:3000->127.0.0.1:52092: write: connection reset by peer" stack="github.com/grafana/grafana/pkg/web/context.go:112 (0x7aae6c4)\ngithub.com/grafana/grafana/pkg/api/index.go:228 (0xa724165)\ngithub.com/grafana/grafana/pkg/api/response/web_hack.go:40 (0x7ac126f)\nnet/http/server.go:2220 (0x7aaf818)\ngithub.com/grafana/grafana/pkg/web/macaron.go:131 (0x7aaf7d5)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/validate_action_url.go:51 (0x812a23a)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/services/contexthandler/contexthandler.go:147 (0xa7494ea)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/render.go:51 (0x7ab0349)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/macaron.go:137 (0x7aaf8b4)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/csrf/csrf.go:66 (0x9b8d0af)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/recovery.go:180 (0xa71e98b)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/loggermw/logger.go:72 (0x9b8e03e)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/request_metrics.go:82 (0x8128c98)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/request_tracing.go:102 (0xa71f8bc)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/middleware/requestmeta/request_metadata.go:66 (0xa747b01)\nnet/http/server.go:2220 (0x6608308)\ngithub.com/grafana/grafana/pkg/web/context.go:52 (0x7aae05a)\ngithub.com/grafana/grafana/pkg/web/router.go:155 (0x7ab1b8d)\ngithub.com/grafana/grafana/pkg/web/router.go:221 (0x7ab2694)\ngithub.com/grafana/grafana/pkg/web/macaron.go:174 (0x7aafcfc)\nnet/http/server.go:3210 (0x662886d)\nnet/http/server.go:2092 (0x6606caf)\nruntime/asm_amd64.s:1700 (0x6286280)\n"
+logger=infra.usagestats t=2026-06-08T16:24:41.129976718+05:30 level=info msg="Usage stats are ready to report"
+logger=cleanup t=2026-06-08T16:33:21.187679682+05:30 level=info msg="Completed cleanup jobs" duration=56.053052ms
+logger=plugins.update.checker t=2026-06-08T16:33:22.242898063+05:30 level=info msg="Update check succeeded" duration=472.720399ms
+logger=server t=2026-06-08T16:34:38.75928907+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T16:34:38.760765833+05:30 level=info msg="Closing tracing"
+logger=ticker t=2026-06-08T16:34:38.762379115+05:30 level=info msg=stopped last_tick=2026-06-08T16:34:30+05:30
+logger=settings t=2026-06-08T16:34:40.287653808+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:34:40+05:30
+logger=settings t=2026-06-08T16:34:40.287884785+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:34:40.287897709+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:34:40.287905145+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:34:40.287915643+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:34:40.287926572+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:34:40.287935594+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:34:40.287949026+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:34:40.287955009+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:34:40.287961173+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:34:40.287967773+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:34:40.287977897+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:34:40.28798548+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:34:40.287992004+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:34:40.287998302+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:34:40.288004839+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:34:40.288010869+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:34:40.288017161+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:34:40.288028539+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:34:40.288035548+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:34:40.288041382+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:34:40.28804857+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:34:40.288056024+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:34:40.288062961+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:34:40.288266074+05:30 level=info msg=FeatureToggles autoMigrateXYChartPanel=true dataplaneFrontendFallback=true openSearchBackendFlowEnabled=true recordedQueriesMulti=true transformationsVariableSupport=true publicDashboards=true recoveryThreshold=true formatString=true promQLScope=true influxdbBackendMigration=true alertingSimplifiedRouting=true lokiMetricDataplane=true lokiQueryHints=true kubernetesPlaylists=true nestedFolders=true notificationBanner=true alertingInsights=true cloudWatchNewLabelParsing=true correlations=true accessControlOnCall=true logsExploreTableVisualisation=true topnav=true panelMonitoring=true annotationPermissionUpdate=true logRowsPopoverMenu=true dashboardSceneForViewers=true alertingNoDataErrorExecution=true ssoSettingsApi=true groupToNestedTableTransformation=true prometheusAzureOverrideAudience=true tlsMemcached=true transformationsRedesign=true logsContextDatasourceUi=true angularDeprecationUI=true managedPluginsInstall=true cloudWatchRoundUpEndTime=true dashboardScene=true addFieldFromCalculationStatFunctions=true awsAsyncQueryCaching=true exploreMetrics=true lokiQuerySplitting=true logsInfiniteScrolling=true publicDashboardsScene=true prometheusMetricEncyclopedia=true prometheusConfigOverhaulAuth=true dashboardSceneSolo=true lokiStructuredMetadata=true dashgpt=true cloudWatchCrossAccountQuerying=true pinNavItems=true
+logger=sqlstore t=2026-06-08T16:34:40.288314146+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:34:40.288327765+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:34:40.292457496+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:34:40.292489756+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:34:40.301186295+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=337.4µs
+logger=migrator t=2026-06-08T16:34:40.301551093+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:34:40.301833374+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:34:40.328836583+05:30 level=info msg="Restored cache from database" duration=349.089µs
+logger=plugin.store t=2026-06-08T16:34:40.329483355+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T16:34:40.390229956+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:34:40.390270237+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T16:34:40.443613518+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T16:34:40.443653747+05:30 level=info msg="Plugins loaded" count=55 duration=114.170287ms
+logger=query_data t=2026-06-08T16:34:40.454051366+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:34:40.46149471+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:34:40.463504089+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:34:40.469838162+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:34:40.471284494+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:34:40.483698574+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:34:40.483758916+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:34:40.483778793+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:34:40.48379745+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T16:34:40.484004001+05:30 level=info msg="Storage starting"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:34:40.4840362+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=ngalert.state.manager t=2026-06-08T16:34:40.484032261+05:30 level=info msg="Warming state cache for startup"
+logger=http.server t=2026-06-08T16:34:40.486091505+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:34:40.525481819+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=4 duration=4.140607ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T16:34:40.528465674+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=ngalert.state.manager t=2026-06-08T16:34:40.546889131+05:30 level=info msg="State cache has been initialized" states=0 duration=62.855972ms
+logger=ngalert.scheduler t=2026-06-08T16:34:40.546951178+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:34:40.54703268+05:30 level=info msg=starting first_tick=2026-06-08T16:34:50+05:30
+logger=provisioning.dashboard t=2026-06-08T16:34:40.572080805+05:30 level=info msg="starting to provision dashboards"
+logger=provisioning.dashboard t=2026-06-08T16:34:40.576509009+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T16:34:40.694867875+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:34:40.695179333+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:34:40.695956947+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=plugins.update.checker t=2026-06-08T16:34:40.957843143+05:30 level=info msg="Update check succeeded" duration=473.729482ms
+logger=grafana.update.checker t=2026-06-08T16:34:40.958516565+05:30 level=info msg="Update check succeeded" duration=474.38624ms
+logger=infra.usagestats t=2026-06-08T16:35:16.492319142+05:30 level=info msg="Usage stats are ready to report"
+logger=cleanup t=2026-06-08T16:44:40.510385423+05:30 level=info msg="Completed cleanup jobs" duration=25.48576ms
+logger=plugins.update.checker t=2026-06-08T16:44:41.293872376+05:30 level=info msg="Update check succeeded" duration=335.356419ms
+logger=server t=2026-06-08T16:51:06.705381815+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=ticker t=2026-06-08T16:51:06.705463871+05:30 level=info msg=stopped last_tick=2026-06-08T16:51:00+05:30
+logger=tracing t=2026-06-08T16:51:06.705473626+05:30 level=info msg="Closing tracing"
+logger=grafana-apiserver t=2026-06-08T16:51:06.705534768+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T16:51:08.167143352+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:51:08+05:30
+logger=settings t=2026-06-08T16:51:08.167343282+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:51:08.167361168+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:51:08.167373598+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:51:08.167382456+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:51:08.167392883+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:51:08.167399523+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:51:08.167406263+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:51:08.167412704+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:51:08.167418996+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:51:08.16742552+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:51:08.167431897+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:51:08.167438324+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:51:08.167444907+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:51:08.167451151+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:51:08.167458359+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:51:08.167464565+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:51:08.167471298+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:51:08.167480657+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:51:08.167487423+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:51:08.167494149+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:51:08.167500707+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:51:08.167507278+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:51:08.16751348+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:51:08.167688941+05:30 level=info msg=FeatureToggles publicDashboards=true alertingNoDataErrorExecution=true logsExploreTableVisualisation=true prometheusConfigOverhaulAuth=true alertingInsights=true recordedQueriesMulti=true pinNavItems=true kubernetesPlaylists=true lokiQueryHints=true dataplaneFrontendFallback=true tlsMemcached=true formatString=true transformationsRedesign=true cloudWatchNewLabelParsing=true angularDeprecationUI=true prometheusAzureOverrideAudience=true cloudWatchRoundUpEndTime=true notificationBanner=true autoMigrateXYChartPanel=true influxdbBackendMigration=true logsContextDatasourceUi=true prometheusMetricEncyclopedia=true groupToNestedTableTransformation=true annotationPermissionUpdate=true alertingSimplifiedRouting=true openSearchBackendFlowEnabled=true nestedFolders=true dashgpt=true dashboardSceneForViewers=true accessControlOnCall=true cloudWatchCrossAccountQuerying=true lokiMetricDataplane=true logRowsPopoverMenu=true recoveryThreshold=true lokiStructuredMetadata=true dashboardScene=true publicDashboardsScene=true logsInfiniteScrolling=true lokiQuerySplitting=true exploreMetrics=true awsAsyncQueryCaching=true addFieldFromCalculationStatFunctions=true ssoSettingsApi=true dashboardSceneSolo=true managedPluginsInstall=true topnav=true correlations=true panelMonitoring=true transformationsVariableSupport=true promQLScope=true
+logger=sqlstore t=2026-06-08T16:51:08.167740754+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:51:08.167754173+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:51:08.171716397+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:51:08.171752783+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:51:08.180334173+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=352.448µs
+logger=migrator t=2026-06-08T16:51:08.18068387+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:51:08.180962272+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:51:08.208114995+05:30 level=info msg="Restored cache from database" duration=345.559µs
+logger=plugin.store t=2026-06-08T16:51:08.208768596+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T16:51:08.226060984+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:51:08.226096914+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T16:51:08.24604732+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T16:51:08.246087185+05:30 level=info msg="Plugins loaded" count=55 duration=37.31913ms
+logger=query_data t=2026-06-08T16:51:08.254567813+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:51:08.258318709+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:51:08.260397312+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:51:08.266725326+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:51:08.26834015+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:51:08.281863172+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:51:08.281917429+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:51:08.281935014+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:51:08.28195809+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T16:51:08.282085532+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T16:51:08.282293676+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:51:08.28236519+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=provisioning.dashboard t=2026-06-08T16:51:08.28406067+05:30 level=info msg="starting to provision dashboards"
+logger=http.server t=2026-06-08T16:51:08.286987944+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=provisioning.dashboard t=2026-06-08T16:51:08.302075854+05:30 level=info msg="finished to provision dashboards"
+logger=ngalert.state.manager t=2026-06-08T16:51:08.332543413+05:30 level=info msg="State cache has been initialized" states=0 duration=50.252103ms
+logger=ngalert.scheduler t=2026-06-08T16:51:08.33261057+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:51:08.332658711+05:30 level=info msg=starting first_tick=2026-06-08T16:51:10+05:30
+logger=grafana-apiserver t=2026-06-08T16:51:08.506343772+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:51:08.506779124+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:51:08.507771957+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana.update.checker t=2026-06-08T16:51:08.706237614+05:30 level=info msg="Update check succeeded" duration=423.887893ms
+logger=plugins.update.checker t=2026-06-08T16:51:08.70987193+05:30 level=info msg="Update check succeeded" duration=427.719906ms
+logger=server t=2026-06-08T16:52:14.238931206+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=ticker t=2026-06-08T16:52:14.239018358+05:30 level=info msg=stopped last_tick=2026-06-08T16:52:10+05:30
+logger=tracing t=2026-06-08T16:52:14.239138779+05:30 level=info msg="Closing tracing"
+logger=grafana-apiserver t=2026-06-08T16:52:14.239283732+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T16:52:23.800510526+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:52:23+05:30
+logger=settings t=2026-06-08T16:52:23.800702932+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:52:23.800714766+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:52:23.800722499+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:52:23.800735058+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:52:23.800747403+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:52:23.800754343+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:52:23.800762442+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:52:23.800770769+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:52:23.800777924+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:52:23.800784537+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:52:23.800790616+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:52:23.800798007+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:52:23.800804338+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:52:23.800810221+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:52:23.800817047+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:52:23.800823013+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:52:23.800829126+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:52:23.800841714+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:52:23.800848413+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:52:23.800855086+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:52:23.800861073+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:52:23.800867379+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:52:23.800874111+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:52:23.801068891+05:30 level=info msg=FeatureToggles nestedFolders=true groupToNestedTableTransformation=true kubernetesPlaylists=true angularDeprecationUI=true accessControlOnCall=true dashboardSceneForViewers=true transformationsRedesign=true annotationPermissionUpdate=true logRowsPopoverMenu=true promQLScope=true cloudWatchNewLabelParsing=true publicDashboards=true recordedQueriesMulti=true awsAsyncQueryCaching=true topnav=true logsExploreTableVisualisation=true lokiMetricDataplane=true autoMigrateXYChartPanel=true recoveryThreshold=true logsContextDatasourceUi=true transformationsVariableSupport=true lokiStructuredMetadata=true prometheusAzureOverrideAudience=true publicDashboardsScene=true alertingNoDataErrorExecution=true managedPluginsInstall=true influxdbBackendMigration=true cloudWatchRoundUpEndTime=true prometheusMetricEncyclopedia=true alertingInsights=true dashboardScene=true prometheusConfigOverhaulAuth=true addFieldFromCalculationStatFunctions=true lokiQueryHints=true exploreMetrics=true cloudWatchCrossAccountQuerying=true dataplaneFrontendFallback=true panelMonitoring=true lokiQuerySplitting=true tlsMemcached=true notificationBanner=true alertingSimplifiedRouting=true openSearchBackendFlowEnabled=true ssoSettingsApi=true dashgpt=true pinNavItems=true logsInfiniteScrolling=true correlations=true dashboardSceneSolo=true formatString=true
+logger=sqlstore t=2026-06-08T16:52:23.801120406+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:52:23.801135637+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:52:23.805055989+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:52:23.805080614+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:52:23.813286858+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=287.777µs
+logger=migrator t=2026-06-08T16:52:23.813610233+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:52:23.813842231+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:52:23.839732091+05:30 level=info msg="Restored cache from database" duration=347.036µs
+logger=plugin.store t=2026-06-08T16:52:23.840364372+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T16:52:23.860412835+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:52:23.860457975+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T16:52:23.880236101+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T16:52:23.880273635+05:30 level=info msg="Plugins loaded" count=55 duration=39.909793ms
+logger=query_data t=2026-06-08T16:52:23.888004305+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:52:23.890707681+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:52:23.892595942+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:52:23.898839535+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:52:23.900198436+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:52:23.912593871+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:52:23.91263203+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:52:23.912644934+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:52:23.912656734+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T16:52:23.912771092+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T16:52:23.913023964+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:52:23.913217496+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=http.server t=2026-06-08T16:52:23.914464582+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=ngalert.state.manager t=2026-06-08T16:52:23.948317256+05:30 level=info msg="State cache has been initialized" states=0 duration=35.288895ms
+logger=ngalert.scheduler t=2026-06-08T16:52:23.948403614+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:52:23.948476376+05:30 level=info msg=starting first_tick=2026-06-08T16:52:30+05:30
+logger=provisioning.dashboard t=2026-06-08T16:52:23.948651886+05:30 level=info msg="starting to provision dashboards"
+logger=provisioning.dashboard t=2026-06-08T16:52:23.954831647+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T16:52:24.262631686+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:52:24.263019986+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:52:24.263990416+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=plugins.update.checker t=2026-06-08T16:52:24.302532725+05:30 level=info msg="Update check succeeded" duration=389.674057ms
+logger=grafana.update.checker t=2026-06-08T16:52:24.30825084+05:30 level=info msg="Update check succeeded" duration=395.087008ms
+logger=infra.usagestats t=2026-06-08T16:52:59.921052753+05:30 level=info msg="Usage stats are ready to report"
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:57:13.766857996+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=6 duration=6.092543ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:57:13.77798712+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=4 duration=4.620394ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:57:14.267366547+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.562292ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T16:57:14.478163707+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=server t=2026-06-08T16:59:26.872732775+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T16:59:26.872912979+05:30 level=info msg="Closing tracing"
+logger=ticker t=2026-06-08T16:59:26.872966218+05:30 level=info msg=stopped last_tick=2026-06-08T16:59:20+05:30
+logger=grafana-apiserver t=2026-06-08T16:59:26.87302229+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T16:59:28.334820538+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T16:59:28+05:30
+logger=settings t=2026-06-08T16:59:28.335067033+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T16:59:28.33508613+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T16:59:28.335097131+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T16:59:28.335113677+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T16:59:28.335128239+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T16:59:28.335138772+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T16:59:28.33514959+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T16:59:28.335160954+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T16:59:28.335171147+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T16:59:28.335181192+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T16:59:28.33519126+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T16:59:28.335201442+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T16:59:28.335212651+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T16:59:28.335222818+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T16:59:28.335232746+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T16:59:28.335242774+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T16:59:28.335258323+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T16:59:28.335273463+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T16:59:28.335283846+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T16:59:28.335294369+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T16:59:28.335303612+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T16:59:28.335314334+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T16:59:28.335327738+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T16:59:28.335541823+05:30 level=info msg=FeatureToggles openSearchBackendFlowEnabled=true formatString=true lokiStructuredMetadata=true alertingInsights=true notificationBanner=true ssoSettingsApi=true recordedQueriesMulti=true alertingNoDataErrorExecution=true alertingSimplifiedRouting=true awsAsyncQueryCaching=true publicDashboardsScene=true cloudWatchNewLabelParsing=true accessControlOnCall=true exploreMetrics=true transformationsVariableSupport=true dashboardSceneForViewers=true nestedFolders=true dashgpt=true recoveryThreshold=true cloudWatchRoundUpEndTime=true prometheusMetricEncyclopedia=true logsInfiniteScrolling=true groupToNestedTableTransformation=true logRowsPopoverMenu=true lokiQueryHints=true publicDashboards=true dataplaneFrontendFallback=true addFieldFromCalculationStatFunctions=true kubernetesPlaylists=true tlsMemcached=true pinNavItems=true topnav=true autoMigrateXYChartPanel=true lokiMetricDataplane=true managedPluginsInstall=true promQLScope=true cloudWatchCrossAccountQuerying=true annotationPermissionUpdate=true dashboardSceneSolo=true panelMonitoring=true prometheusConfigOverhaulAuth=true angularDeprecationUI=true dashboardScene=true influxdbBackendMigration=true transformationsRedesign=true lokiQuerySplitting=true correlations=true logsContextDatasourceUi=true logsExploreTableVisualisation=true prometheusAzureOverrideAudience=true
+logger=sqlstore t=2026-06-08T16:59:28.335605071+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T16:59:28.335622509+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T16:59:28.339563471+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T16:59:28.339591937+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T16:59:28.347916163+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=303.768µs
+logger=migrator t=2026-06-08T16:59:28.348246109+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T16:59:28.34852682+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T16:59:28.373857961+05:30 level=info msg="Restored cache from database" duration=328.667µs
+logger=plugin.store t=2026-06-08T16:59:28.374483974+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T16:59:28.391676326+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T16:59:28.391712003+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T16:59:28.411557985+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T16:59:28.411597901+05:30 level=info msg="Plugins loaded" count=55 duration=37.114494ms
+logger=query_data t=2026-06-08T16:59:28.421077825+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T16:59:28.424112293+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T16:59:28.426129562+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T16:59:28.432550495+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T16:59:28.433755917+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T16:59:28.445711676+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:59:28.445765273+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T16:59:28.44577909+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T16:59:28.445794545+05:30 level=info msg="finished to provision alerting"
+logger=ngalert.state.manager t=2026-06-08T16:59:28.445893828+05:30 level=info msg="Warming state cache for startup"
+logger=grafanaStorageLogger t=2026-06-08T16:59:28.44620554+05:30 level=info msg="Storage starting"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T16:59:28.445927855+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=ngalert.state.manager t=2026-06-08T16:59:28.446434434+05:30 level=info msg="State cache has been initialized" states=0 duration=538.318µs
+logger=ngalert.scheduler t=2026-06-08T16:59:28.446531531+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T16:59:28.446579271+05:30 level=info msg=starting first_tick=2026-06-08T16:59:30+05:30
+logger=http.server t=2026-06-08T16:59:28.447384938+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=provisioning.dashboard t=2026-06-08T16:59:28.488826385+05:30 level=info msg="starting to provision dashboards"
+logger=context userId=0 orgId=1 uname= t=2026-06-08T16:59:28.491175389+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.83183ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T16:59:28.492622049+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=provisioning.dashboard t=2026-06-08T16:59:28.493707569+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T16:59:28.698882943+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:59:28.699197145+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T16:59:28.700047132+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=plugins.update.checker t=2026-06-08T16:59:28.872924801+05:30 level=info msg="Update check succeeded" duration=427.027874ms
+logger=grafana.update.checker t=2026-06-08T16:59:29.077635884+05:30 level=info msg="Update check succeeded" duration=631.783521ms
+logger=infra.usagestats t=2026-06-08T17:01:12.455901773+05:30 level=info msg="Usage stats are ready to report"
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:07:06.067970394+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=5 duration=5.254516ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:07:06.089210726+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=6 duration=6.922158ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:07:06.547749942+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.29555ms size=0 referer= handler=/api/live/ws status_source=server
+logger=cleanup t=2026-06-08T17:09:28.483653811+05:30 level=info msg="Completed cleanup jobs" duration=36.697022ms
+logger=plugins.update.checker t=2026-06-08T17:09:29.454227481+05:30 level=info msg="Update check succeeded" duration=580.419133ms
+logger=cleanup t=2026-06-08T17:19:28.481205606+05:30 level=info msg="Completed cleanup jobs" duration=34.5637ms
+logger=plugins.update.checker t=2026-06-08T17:19:29.830622615+05:30 level=info msg="Update check succeeded" duration=956.870546ms
+logger=cleanup t=2026-06-08T17:29:28.469405758+05:30 level=info msg="Completed cleanup jobs" duration=22.431202ms
+logger=plugins.update.checker t=2026-06-08T17:29:29.387625861+05:30 level=info msg="Update check succeeded" duration=514.044443ms
+logger=infra.usagestats t=2026-06-08T17:31:12.462149926+05:30 level=info msg="Usage stats are ready to report"
+logger=server t=2026-06-08T17:33:06.313017138+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T17:33:06.31314962+05:30 level=info msg="Closing tracing"
+logger=ticker t=2026-06-08T17:33:06.313162152+05:30 level=info msg=stopped last_tick=2026-06-08T17:33:00+05:30
+logger=grafana-apiserver t=2026-06-08T17:33:06.313190129+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T17:33:07.71517195+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T17:33:07+05:30
+logger=settings t=2026-06-08T17:33:07.715389217+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T17:33:07.715409081+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T17:33:07.715417174+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T17:33:07.715424893+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T17:33:07.715431763+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T17:33:07.71543859+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T17:33:07.715447922+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T17:33:07.71545769+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T17:33:07.715464406+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T17:33:07.715470692+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T17:33:07.71548255+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T17:33:07.7154955+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T17:33:07.715502022+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T17:33:07.715509069+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T17:33:07.715515784+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T17:33:07.715523064+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T17:33:07.715532206+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T17:33:07.71554396+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T17:33:07.71555063+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T17:33:07.715556686+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T17:33:07.715563156+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T17:33:07.715569284+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T17:33:07.71557577+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T17:33:07.715819401+05:30 level=info msg=FeatureToggles publicDashboards=true prometheusAzureOverrideAudience=true kubernetesPlaylists=true dataplaneFrontendFallback=true transformationsVariableSupport=true transformationsRedesign=true alertingNoDataErrorExecution=true logRowsPopoverMenu=true ssoSettingsApi=true annotationPermissionUpdate=true angularDeprecationUI=true prometheusConfigOverhaulAuth=true cloudWatchRoundUpEndTime=true formatString=true lokiMetricDataplane=true tlsMemcached=true awsAsyncQueryCaching=true exploreMetrics=true promQLScope=true prometheusMetricEncyclopedia=true dashboardScene=true topnav=true alertingSimplifiedRouting=true cloudWatchNewLabelParsing=true lokiQueryHints=true groupToNestedTableTransformation=true pinNavItems=true publicDashboardsScene=true nestedFolders=true recordedQueriesMulti=true managedPluginsInstall=true autoMigrateXYChartPanel=true dashboardSceneSolo=true addFieldFromCalculationStatFunctions=true dashgpt=true alertingInsights=true recoveryThreshold=true panelMonitoring=true logsContextDatasourceUi=true logsExploreTableVisualisation=true logsInfiniteScrolling=true influxdbBackendMigration=true dashboardSceneForViewers=true lokiQuerySplitting=true notificationBanner=true lokiStructuredMetadata=true accessControlOnCall=true openSearchBackendFlowEnabled=true correlations=true cloudWatchCrossAccountQuerying=true
+logger=sqlstore t=2026-06-08T17:33:07.71589832+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T17:33:07.715910247+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T17:33:07.719921083+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T17:33:07.719961357+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T17:33:07.729194084+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=348.542µs
+logger=migrator t=2026-06-08T17:33:07.729635812+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T17:33:07.72996775+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T17:33:07.755642055+05:30 level=info msg="Restored cache from database" duration=335.775µs
+logger=plugin.store t=2026-06-08T17:33:07.756330298+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T17:33:07.773733677+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T17:33:07.773780586+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T17:33:07.793753547+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T17:33:07.793797133+05:30 level=info msg="Plugins loaded" count=55 duration=37.467163ms
+logger=query_data t=2026-06-08T17:33:07.801722723+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T17:33:07.804580643+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T17:33:07.806562409+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T17:33:07.813138407+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T17:33:07.814532927+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T17:33:07.826956918+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:33:07.827012134+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:33:07.827021344+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T17:33:07.827029964+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T17:33:07.827159072+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T17:33:07.827222944+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T17:33:07.827292333+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=http.server t=2026-06-08T17:33:07.829601748+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=ngalert.state.manager t=2026-06-08T17:33:07.876210216+05:30 level=info msg="State cache has been initialized" states=0 duration=48.985009ms
+logger=ngalert.scheduler t=2026-06-08T17:33:07.876283496+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T17:33:07.876341078+05:30 level=info msg=starting first_tick=2026-06-08T17:33:10+05:30
+logger=provisioning.dashboard t=2026-06-08T17:33:07.87801668+05:30 level=info msg="starting to provision dashboards"
+logger=provisioning.dashboard t=2026-06-08T17:33:07.883046647+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T17:33:08.061947818+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:33:08.062411252+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:33:08.062757162+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana.update.checker t=2026-06-08T17:33:08.294649828+05:30 level=info msg="Update check succeeded" duration=467.304201ms
+logger=plugins.update.checker t=2026-06-08T17:33:08.42724891+05:30 level=info msg="Update check succeeded" duration=600.016484ms
+logger=infra.usagestats t=2026-06-08T17:34:19.834300214+05:30 level=info msg="Usage stats are ready to report"
+logger=server t=2026-06-08T17:34:21.074502261+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T17:34:21.074607051+05:30 level=info msg="Closing tracing"
+logger=ticker t=2026-06-08T17:34:21.074632792+05:30 level=info msg=stopped last_tick=2026-06-08T17:34:20+05:30
+logger=grafana-apiserver t=2026-06-08T17:34:21.074650283+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T17:34:22.469241806+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T17:34:22+05:30
+logger=settings t=2026-06-08T17:34:22.469437173+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T17:34:22.469449035+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T17:34:22.469456351+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T17:34:22.469463206+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T17:34:22.46947158+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T17:34:22.469478173+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T17:34:22.469484918+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T17:34:22.46949142+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T17:34:22.469497517+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T17:34:22.469503747+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T17:34:22.469510374+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T17:34:22.46951641+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T17:34:22.469528033+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T17:34:22.469539024+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T17:34:22.469545075+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T17:34:22.469552108+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T17:34:22.469558453+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T17:34:22.469568558+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T17:34:22.469575853+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T17:34:22.469585086+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T17:34:22.469594093+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T17:34:22.46960068+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T17:34:22.469606978+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T17:34:22.469793668+05:30 level=info msg=FeatureToggles dashboardSceneForViewers=true prometheusAzureOverrideAudience=true promQLScope=true recordedQueriesMulti=true accessControlOnCall=true alertingNoDataErrorExecution=true lokiStructuredMetadata=true alertingSimplifiedRouting=true logRowsPopoverMenu=true exploreMetrics=true alertingInsights=true cloudWatchCrossAccountQuerying=true prometheusConfigOverhaulAuth=true cloudWatchRoundUpEndTime=true awsAsyncQueryCaching=true influxdbBackendMigration=true kubernetesPlaylists=true lokiMetricDataplane=true dashboardScene=true addFieldFromCalculationStatFunctions=true tlsMemcached=true cloudWatchNewLabelParsing=true topnav=true dataplaneFrontendFallback=true panelMonitoring=true angularDeprecationUI=true pinNavItems=true ssoSettingsApi=true logsExploreTableVisualisation=true notificationBanner=true recoveryThreshold=true annotationPermissionUpdate=true groupToNestedTableTransformation=true lokiQuerySplitting=true transformationsVariableSupport=true openSearchBackendFlowEnabled=true autoMigrateXYChartPanel=true transformationsRedesign=true formatString=true publicDashboards=true logsContextDatasourceUi=true publicDashboardsScene=true logsInfiniteScrolling=true managedPluginsInstall=true dashboardSceneSolo=true lokiQueryHints=true nestedFolders=true prometheusMetricEncyclopedia=true correlations=true dashgpt=true
+logger=sqlstore t=2026-06-08T17:34:22.469841122+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T17:34:22.469854599+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T17:34:22.474141824+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T17:34:22.474177834+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T17:34:22.48299056+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=352.734µs
+logger=migrator t=2026-06-08T17:34:22.483352584+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T17:34:22.483617631+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T17:34:22.50911993+05:30 level=info msg="Restored cache from database" duration=339.562µs
+logger=plugin.store t=2026-06-08T17:34:22.509747249+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T17:34:22.527509846+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T17:34:22.527556589+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T17:34:22.54763846+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T17:34:22.547685042+05:30 level=info msg="Plugins loaded" count=55 duration=37.937294ms
+logger=query_data t=2026-06-08T17:34:22.556605517+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T17:34:22.562422761+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T17:34:22.564473747+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T17:34:22.570627555+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T17:34:22.571807196+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T17:34:22.584131913+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:34:22.584178814+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:34:22.584217405+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T17:34:22.584226461+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T17:34:22.584601127+05:30 level=info msg="Storage starting"
+logger=ngalert.state.manager t=2026-06-08T17:34:22.584624366+05:30 level=info msg="Warming state cache for startup"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T17:34:22.58481077+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=provisioning.dashboard t=2026-06-08T17:34:22.585360149+05:30 level=info msg="starting to provision dashboards"
+logger=http.server t=2026-06-08T17:34:22.585799817+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=provisioning.dashboard t=2026-06-08T17:34:22.596276779+05:30 level=info msg="finished to provision dashboards"
+logger=ngalert.state.manager t=2026-06-08T17:34:22.612050929+05:30 level=info msg="State cache has been initialized" states=0 duration=27.423728ms
+logger=ngalert.scheduler t=2026-06-08T17:34:22.612131278+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T17:34:22.612219446+05:30 level=info msg=starting first_tick=2026-06-08T17:34:30+05:30
+logger=grafana-apiserver t=2026-06-08T17:34:22.748614345+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:34:22.748987653+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:34:22.749259647+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=plugins.update.checker t=2026-06-08T17:34:23.074195615+05:30 level=info msg="Update check succeeded" duration=489.446338ms
+logger=grafana.update.checker t=2026-06-08T17:34:23.074422796+05:30 level=info msg="Update check succeeded" duration=489.768875ms
+logger=infra.usagestats t=2026-06-08T17:35:31.595146447+05:30 level=info msg="Usage stats are ready to report"
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:42:55.787009684+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=4 duration=4.379064ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:42:55.79960678+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=5 duration=5.735859ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:42:56.275381725+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.613265ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T17:42:56.502095099+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=cleanup t=2026-06-08T17:44:22.617708758+05:30 level=info msg="Completed cleanup jobs" duration=32.740086ms
+logger=plugins.update.checker t=2026-06-08T17:44:24.133851468+05:30 level=info msg="Update check succeeded" duration=1.058613877s
+logger=server t=2026-06-08T17:48:46.194399604+05:30 level=info msg="Shutdown started" reason="System signal: terminated"
+logger=tracing t=2026-06-08T17:48:46.194543316+05:30 level=info msg="Closing tracing"
+logger=ticker t=2026-06-08T17:48:46.194578845+05:30 level=info msg=stopped last_tick=2026-06-08T17:48:40+05:30
+logger=grafana-apiserver t=2026-06-08T17:48:46.194622227+05:30 level=info msg="StorageObjectCountTracker pruner is exiting"
+logger=settings t=2026-06-08T17:48:47.656234881+05:30 level=info msg="Starting Grafana" version=11.4.0 commit=b58701869e1a11b696010a6f28bd96b68a2cf0d0 branch=HEAD compiled=2026-06-08T17:48:47+05:30
+logger=settings t=2026-06-08T17:48:47.656431213+05:30 level=info msg="Config loaded from" file=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/conf/defaults.ini
+logger=settings t=2026-06-08T17:48:47.656442554+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_DATA=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana"
+logger=settings t=2026-06-08T17:48:47.656449622+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_LOGS=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log"
+logger=settings t=2026-06-08T17:48:47.656461343+05:30 level=info msg="Config overridden from Environment variable" var="GF_PATHS_PROVISIONING=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning"
+logger=settings t=2026-06-08T17:48:47.656468407+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_HTTP_PORT=3000"
+logger=settings t=2026-06-08T17:48:47.65648058+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_DOMAIN=localhost"
+logger=settings t=2026-06-08T17:48:47.65649088+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_ROOT_URL=http://127.0.0.1:3000/"
+logger=settings t=2026-06-08T17:48:47.656497477+05:30 level=info msg="Config overridden from Environment variable" var="GF_SERVER_SERVE_FROM_SUB_PATH=false"
+logger=settings t=2026-06-08T17:48:47.656503475+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_USER=admin"
+logger=settings t=2026-06-08T17:48:47.656509964+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ADMIN_PASSWORD=*********"
+logger=settings t=2026-06-08T17:48:47.65651628+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_ALLOW_EMBEDDING=true"
+logger=settings t=2026-06-08T17:48:47.656522456+05:30 level=info msg="Config overridden from Environment variable" var="GF_SECURITY_CONTENT_SECURITY_POLICY=false"
+logger=settings t=2026-06-08T17:48:47.656528024+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_DISABLE_LOGIN_FORM=false"
+logger=settings t=2026-06-08T17:48:47.656534375+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ENABLED=true"
+logger=settings t=2026-06-08T17:48:47.656542126+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_NAME=Main Org."
+logger=settings t=2026-06-08T17:48:47.656549804+05:30 level=info msg="Config overridden from Environment variable" var="GF_AUTH_ANONYMOUS_ORG_ROLE=Admin"
+logger=settings t=2026-06-08T17:48:47.656555817+05:30 level=info msg=Target target=[all]
+logger=settings t=2026-06-08T17:48:47.656565735+05:30 level=info msg="Path Home" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0
+logger=settings t=2026-06-08T17:48:47.65657257+05:30 level=info msg="Path Data" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana
+logger=settings t=2026-06-08T17:48:47.656579777+05:30 level=info msg="Path Logs" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/log
+logger=settings t=2026-06-08T17:48:47.656585805+05:30 level=info msg="Path Plugins" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.tools/grafana-11.4.0/data/plugins
+logger=settings t=2026-06-08T17:48:47.656592261+05:30 level=info msg="Path Provisioning" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning
+logger=settings t=2026-06-08T17:48:47.656598898+05:30 level=info msg="App mode production"
+logger=featuremgmt t=2026-06-08T17:48:47.656769109+05:30 level=info msg=FeatureToggles influxdbBackendMigration=true cloudWatchRoundUpEndTime=true formatString=true awsAsyncQueryCaching=true addFieldFromCalculationStatFunctions=true annotationPermissionUpdate=true publicDashboardsScene=true dashboardSceneSolo=true logsInfiniteScrolling=true promQLScope=true tlsMemcached=true notificationBanner=true exploreMetrics=true nestedFolders=true topnav=true kubernetesPlaylists=true prometheusMetricEncyclopedia=true groupToNestedTableTransformation=true correlations=true prometheusAzureOverrideAudience=true autoMigrateXYChartPanel=true prometheusConfigOverhaulAuth=true openSearchBackendFlowEnabled=true dashgpt=true logsContextDatasourceUi=true panelMonitoring=true transformationsRedesign=true lokiQueryHints=true transformationsVariableSupport=true recoveryThreshold=true dataplaneFrontendFallback=true alertingNoDataErrorExecution=true lokiQuerySplitting=true lokiMetricDataplane=true angularDeprecationUI=true logsExploreTableVisualisation=true alertingInsights=true managedPluginsInstall=true publicDashboards=true logRowsPopoverMenu=true pinNavItems=true cloudWatchCrossAccountQuerying=true lokiStructuredMetadata=true ssoSettingsApi=true accessControlOnCall=true dashboardSceneForViewers=true cloudWatchNewLabelParsing=true recordedQueriesMulti=true dashboardScene=true alertingSimplifiedRouting=true
+logger=sqlstore t=2026-06-08T17:48:47.65681841+05:30 level=info msg="Connecting to DB" dbtype=sqlite3
+logger=sqlstore t=2026-06-08T17:48:47.656830826+05:30 level=warn msg="SQLite database file has broader permissions than it should" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/.data/grafana/grafana.db mode=-rw-rw-rw- expected=-rw-r-----
+logger=migrator t=2026-06-08T17:48:47.661119874+05:30 level=info msg="Locking database"
+logger=migrator t=2026-06-08T17:48:47.661152463+05:30 level=info msg="Starting DB migrations"
+logger=migrator t=2026-06-08T17:48:47.672864384+05:30 level=info msg="migrations completed" performed=0 skipped=611 duration=543.678µs
+logger=migrator t=2026-06-08T17:48:47.673421351+05:30 level=info msg="Unlocking database"
+logger=secrets t=2026-06-08T17:48:47.673801329+05:30 level=info msg="Envelope encryption state" enabled=true currentprovider=secretKey.v1
+logger=plugin.angulardetectorsprovider.dynamic t=2026-06-08T17:48:47.702177448+05:30 level=info msg="Restored cache from database" duration=355.203µs
+logger=plugin.store t=2026-06-08T17:48:47.702846758+05:30 level=info msg="Loading plugins..."
+logger=plugins.registration t=2026-06-08T17:48:47.720373328+05:30 level=error msg="Could not register plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.initialization t=2026-06-08T17:48:47.720415553+05:30 level=error msg="Could not initialize plugin" pluginId=xychart error="plugin xychart is already registered"
+logger=plugins.registration t=2026-06-08T17:48:47.741039332+05:30 level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+logger=plugin.store t=2026-06-08T17:48:47.741080533+05:30 level=info msg="Plugins loaded" count=55 duration=38.23429ms
+logger=query_data t=2026-06-08T17:48:47.749106693+05:30 level=info msg="Query Service initialization"
+logger=live.push_http t=2026-06-08T17:48:47.751975926+05:30 level=info msg="Live Push Gateway initialization"
+logger=ngalert.notifier.alertmanager org=1 t=2026-06-08T17:48:47.753857507+05:30 level=info msg="Applying new configuration to Alertmanager" configHash=d2c56faca6af2a5772ff4253222f7386
+logger=ngalert.state.manager t=2026-06-08T17:48:47.760017112+05:30 level=info msg="Running in alternative execution of Error/NoData mode"
+logger=infra.usagestats.collector t=2026-06-08T17:48:47.76118106+05:30 level=info msg="registering usage stat providers" usageStatsProvidersLen=2
+logger=provisioning.plugins t=2026-06-08T17:48:47.77341092+05:30 level=error msg="Failed to read plugin provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/plugins: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:48:47.773463899+05:30 level=error msg="can't read alerting provisioning files from directory" path=/home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting error="open /home/vedant/Downloads/observability/llm-monitoring-poc-linux-p3/llm-monitoring-poc-linux-p2/llm-monitoring-poc/grafana/provisioning/alerting: no such file or directory"
+logger=provisioning.alerting t=2026-06-08T17:48:47.773473582+05:30 level=info msg="starting to provision alerting"
+logger=provisioning.alerting t=2026-06-08T17:48:47.773483438+05:30 level=info msg="finished to provision alerting"
+logger=grafanaStorageLogger t=2026-06-08T17:48:47.773601273+05:30 level=info msg="Storage starting"
+logger=ngalert.multiorg.alertmanager t=2026-06-08T17:48:47.773869557+05:30 level=info msg="Starting MultiOrg Alertmanager"
+logger=ngalert.state.manager t=2026-06-08T17:48:47.773817964+05:30 level=info msg="Warming state cache for startup"
+logger=http.server t=2026-06-08T17:48:47.775406244+05:30 level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+logger=ngalert.state.manager t=2026-06-08T17:48:47.807468964+05:30 level=info msg="State cache has been initialized" states=0 duration=33.647995ms
+logger=ngalert.scheduler t=2026-06-08T17:48:47.807555231+05:30 level=info msg="Starting scheduler" tickInterval=10s maxAttempts=1
+logger=ticker t=2026-06-08T17:48:47.807650207+05:30 level=info msg=starting first_tick=2026-06-08T17:48:50+05:30
+logger=provisioning.dashboard t=2026-06-08T17:48:47.808006437+05:30 level=info msg="starting to provision dashboards"
+logger=provisioning.dashboard t=2026-06-08T17:48:47.814672325+05:30 level=info msg="finished to provision dashboards"
+logger=grafana-apiserver t=2026-06-08T17:48:47.98578866+05:30 level=info msg="Adding GroupVersion iam.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:48:47.986206407+05:30 level=info msg="Adding GroupVersion playlist.grafana.app v0alpha1 to ResourceManager"
+logger=grafana-apiserver t=2026-06-08T17:48:47.986510828+05:30 level=info msg="Adding GroupVersion featuretoggle.grafana.app v0alpha1 to ResourceManager"
+logger=grafana.update.checker t=2026-06-08T17:48:48.250017926+05:30 level=info msg="Update check succeeded" duration=476.143717ms
+logger=plugins.update.checker t=2026-06-08T17:48:48.464929756+05:30 level=info msg="Update check succeeded" duration=691.33133ms
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:48:48.494733552+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=4 duration=4.901547ms size=0 referer= handler=/api/live/ws status_source=server
+logger=live t=2026-06-08T17:48:48.498574796+05:30 level=info msg="Initialized channel handler" channel=grafana/dashboard/uid/llm-all-models address=grafana/dashboard/uid/llm-all-models
+logger=infra.usagestats t=2026-06-08T17:49:29.778985338+05:30 level=info msg="Usage stats are ready to report"
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:51:44.154929989+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=4 duration=4.631576ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:51:44.166279579+05:30 level=info msg="Request Completed" method=GET path=/nse-branding.css status=404 remote_addr=127.0.0.1 time_ms=5 duration=5.99477ms size=57924 referer="http://127.0.0.1:3000/d/llm-all-models?kiosk=tv&orgId=1&refresh=5s&theme=dark" handler=notfound status_source=server
+logger=context userId=0 orgId=1 uname= t=2026-06-08T17:51:44.661449743+05:30 level=info msg="Request Completed" method=GET path=/api/live/ws status=-1 remote_addr=127.0.0.1 time_ms=1 duration=1.309921ms size=0 referer= handler=/api/live/ws status_source=server

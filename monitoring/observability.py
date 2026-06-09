@@ -11,7 +11,13 @@ from typing import Any
 
 from monitoring.infra import read_infra_metrics
 from monitoring.intelligence import aggregate_failures, detect_anomalies, interpret_log_entry
-from monitoring.store import aggregate_usage, list_api_keys, list_request_logs, recent_usage
+from monitoring.store import (
+    aggregate_usage,
+    list_api_keys,
+    list_request_logs,
+    recent_usage,
+    today_usage_summary,
+)
 
 EXPORTER_URL = os.getenv("EXPORTER_URL", "http://127.0.0.1:8000")
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://127.0.0.1:9090")
@@ -121,6 +127,12 @@ def build_summary() -> dict[str, Any]:
 
     total_requests = sum(int(k.get("request_count") or 0) for k in keys)
     total_tokens = sum(int(k.get("total_tokens") or 0) for k in keys)
+    total_token_limit = sum(int(k.get("token_limit") or 0) for k in keys)
+    tokens_remaining = sum(int(k.get("remaining") or 0) for k in keys)
+    token_budget_used_percent = (
+        round((total_tokens / total_token_limit) * 100, 1) if total_token_limit else 0.0
+    )
+    today_usage = today_usage_summary()
     success_db = total_requests  # DB only stores successful usage_events today
     failures_from_logs = [r for r in exporter_logs if r.get("status") == "failure"]
     failure_count = len(failures_from_logs)
@@ -171,6 +183,11 @@ def build_summary() -> dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "total_requests": int(total_requests),
         "total_tokens": int(total_tokens),
+        "requests_today": int(today_usage["request_count"]),
+        "tokens_today": int(today_usage["total_tokens"]),
+        "total_token_limit": int(total_token_limit),
+        "tokens_remaining": int(tokens_remaining),
+        "token_budget_used_percent": token_budget_used_percent,
         "avg_latency_ms": avg_latency_ms,
         "p50_latency_ms": p50_ms,
         "p95_latency_ms": p95_ms,
@@ -204,8 +221,8 @@ def build_executive_overview() -> dict[str, Any]:
 
     return {
         **summary,
-        "requests_today": summary["total_requests"],
-        "tokens_today": summary["total_tokens"],
+        "requests_today": summary["requests_today"],
+        "tokens_today": summary["tokens_today"],
         "cost_estimate_usd": cost_estimate,
         "most_used_model": most_model.get("name") or "—",
         "most_active_team": most_team.get("name") or "—",

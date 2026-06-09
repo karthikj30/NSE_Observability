@@ -58,7 +58,7 @@ def get_key_metadata(api_key: str) -> dict[str, Any] | None:
     with db_cursor() as cur:
         cur.execute(
             f"""
-            SELECT k.key_id, k.model, k.status, k.token_limit, k.tokens_used,
+            SELECT k.key_id, k.user_name, k.model, k.status, k.token_limit, k.tokens_used,
                    t.name AS team, p.name AS project
             FROM api_keys k
             JOIN teams t ON t.id = k.team_id
@@ -75,13 +75,15 @@ def get_key_metadata(api_key: str) -> dict[str, Any] | None:
     else:
         data = {
             "key_id": row[0],
-            "model": row[1],
-            "status": row[2],
-            "token_limit": row[3],
-            "tokens_used": row[4],
-            "team": row[5],
-            "project": row[6],
+            "user_name": row[1],
+            "model": row[2],
+            "status": row[3],
+            "token_limit": row[4],
+            "tokens_used": row[5],
+            "team": row[6],
+            "project": row[7],
         }
+    data["user_name"] = data.get("user_name") or data.get("project") or ""
     data["api_secret"] = API_KEY_SECRETS.get(data["key_id"], "")
     return data
 
@@ -202,6 +204,7 @@ def _row_to_dict(row: Any) -> dict[str, Any]:
         "secret_preview",
         "team",
         "project",
+        "user_name",
         "model",
         "token_limit",
         "tokens_used",
@@ -220,7 +223,7 @@ def list_api_keys() -> list[dict[str, Any]]:
     query = """
         SELECT
             k.id, k.key_id, k.secret_preview,
-            t.name AS team, p.name AS project, k.model,
+            t.name AS team, p.name AS project, k.user_name, k.model,
             k.token_limit, k.tokens_used, k.status,
             k.prompt_tokens, k.completion_tokens, k.total_tokens,
             k.request_count, k.avg_latency_ms
@@ -236,6 +239,7 @@ def list_api_keys() -> list[dict[str, Any]]:
     result = []
     for row in rows:
         item = _row_to_dict(row)
+        item["user_name"] = item.get("user_name") or item.get("project") or ""
         limit = int(item.get("token_limit") or 0)
         used = int(item.get("tokens_used") or 0)
         item["remaining"] = max(limit - used, 0)
@@ -379,6 +383,34 @@ def recent_usage(limit: int = 20) -> list[dict[str, Any]]:
                 }
             )
     return out
+
+
+def today_usage_summary() -> dict[str, int]:
+    if _is_sqlite():
+        query = """
+            SELECT COUNT(*) AS request_count,
+                   COALESCE(SUM(total_tokens), 0) AS total_tokens
+            FROM usage_events
+            WHERE date(created_at) = date('now')
+        """
+    else:
+        query = """
+            SELECT COUNT(*) AS request_count,
+                   COALESCE(SUM(total_tokens), 0) AS total_tokens
+            FROM usage_events
+            WHERE created_at >= CURRENT_DATE
+        """
+    with db_cursor() as cur:
+        cur.execute(query)
+        row = cur.fetchone()
+    if not row:
+        return {"request_count": 0, "total_tokens": 0}
+    if hasattr(row, "keys"):
+        return {
+            "request_count": int(row["request_count"] or 0),
+            "total_tokens": int(row["total_tokens"] or 0),
+        }
+    return {"request_count": int(row[0] or 0), "total_tokens": int(row[1] or 0)}
 
 
 # --- Teams & projects CRUD ---
@@ -560,6 +592,7 @@ def create_api_key(
     team_id: int,
     project_id: int,
     model: str,
+    user_name: str | None = None,
     token_limit: int = 1_000_000,
     key_id: str | None = None,
     api_secret: str | None = None,
@@ -571,6 +604,7 @@ def create_api_key(
     key_id = (key_id or f"key-{uuid.uuid4().hex[:12]}").strip()
     api_secret = (api_secret or f"sk-{secrets.token_hex(8)}").strip()
     secret_preview = api_secret[:8] + "****" if len(api_secret) > 8 else api_secret + "****"
+    user_name = (user_name or "").strip()
 
     with db_cursor() as cur:
         cur.execute(
@@ -586,10 +620,10 @@ def create_api_key(
         cur.execute(
             f"""
             INSERT INTO api_keys (
-                key_id, secret_preview, team_id, project_id, model, token_limit, status
-            ) VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, 'active')
+                key_id, secret_preview, team_id, project_id, user_name, model, token_limit, status
+            ) VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, 'active')
             """,
-            (key_id, secret_preview, team_id, project_id, model.strip(), int(token_limit)),
+            (key_id, secret_preview, team_id, project_id, user_name, model.strip(), int(token_limit)),
         )
     API_KEY_SECRETS[key_id] = api_secret
     API_KEY_ALIASES[api_secret.lower()] = key_id

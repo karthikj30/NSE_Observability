@@ -7,8 +7,8 @@
     <link rel="icon" href="assets/nse-icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="theme-vars.css" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="ops-dashboard.css" />
-    <link rel="stylesheet" href="enterprise.css" />
+    <link rel="stylesheet" href="ops-dashboard.css?v=20260608-db-viewer" />
+    <link rel="stylesheet" href="enterprise.css?v=20260608-usage-db" />
     <script src="theme.js"></script>
   </head>
   <body>
@@ -47,6 +47,7 @@
         <section class="ent-executive" aria-label="Executive overview">
           <p class="ent-section-title">Executive Overview</p>
           <div id="system-banner" class="ent-banner" role="status">Loading system status…</div>
+          <p class="ent-subsection-title">Today Snapshot</p>
           <div id="exec-metrics-grid" class="ent-exec-grid"></div>
         </section>
 
@@ -57,11 +58,19 @@
         </section>
 
         <div class="ops-chart-wrap">
-          <h3>Latency (ms) by model</h3>
-          <div id="latency-chart" class="ops-chart" aria-label="Latency chart"></div>
+          <h3>Token usage by project, model, and team</h3>
+          <div id="latency-chart" class="ops-chart" aria-label="Token usage chart"></div>
         </div>
 
         <div id="infra-summary" class="ops-meta-grid" aria-label="Infrastructure metrics"></div>
+
+        <section class="ops-db-card" aria-label="Database storage">
+          <div class="ops-db-card__header">
+            <h3>Database Storage</h3>
+            <span id="database-backend">Loading...</span>
+          </div>
+          <div id="database-summary" class="ops-db-summary"></div>
+        </section>
 
         <nav class="ops-tabs" role="tablist" aria-label="Dashboard sections">
           <button class="ops-tab is-active" type="button" role="tab" data-panel="panel-users">Users</button>
@@ -70,6 +79,7 @@
           <button class="ops-tab" type="button" role="tab" data-panel="panel-logs">Logs</button>
           <button class="ops-tab" type="button" role="tab" data-panel="panel-usage">Usage History</button>
           <button class="ops-tab" type="button" role="tab" data-panel="panel-prompts">Recent Prompts</button>
+          <button class="ops-tab" type="button" role="tab" data-panel="panel-database">Database</button>
           <button class="ops-tab" type="button" role="tab" data-panel="panel-top">Top Users</button>
         </nav>
 
@@ -78,7 +88,7 @@
             <h2>API Keys &amp; Users</h2>
             <div class="ops-toolbar">
               <input id="user-search" class="ops-search" type="search" placeholder="Search users..." aria-label="Search users" />
-              <button type="button" class="ops-btn ops-btn--primary">+ Add User</button>
+              <button type="button" id="add-user-btn" class="ops-btn ops-btn--primary">+ Add User</button>
             </div>
           </div>
           <div class="ops-table-wrap">
@@ -86,8 +96,9 @@
               <thead>
                 <tr>
                   <th>API Key</th>
-                  <th>Team</th>
                   <th>User</th>
+                  <th>Team</th>
+                  <th>Project</th>
                   <th>Model</th>
                   <th>Limit</th>
                   <th>Used</th>
@@ -211,6 +222,35 @@
           </div>
         </div>
 
+        <div id="panel-database" class="ops-panel" role="tabpanel" hidden>
+          <div class="ops-panel-header">
+            <h2>Database Data</h2>
+            <div class="ops-toolbar">
+              <select id="db-table-select" class="ops-select" aria-label="Database table">
+                <option value="usage_events">Usage History</option>
+                <option value="request_logs">Recent Prompts / Request Logs</option>
+                <option value="api_keys">API Keys / Users</option>
+                <option value="teams">Teams</option>
+                <option value="projects">Projects</option>
+              </select>
+              <select id="db-limit-select" class="ops-select" aria-label="Rows to show">
+                <option value="50">50 rows</option>
+                <option value="200" selected>200 rows</option>
+                <option value="500">500 rows</option>
+                <option value="1000">1000 rows</option>
+              </select>
+              <button type="button" id="db-refresh" class="ops-btn ops-btn--ghost">Refresh</button>
+            </div>
+          </div>
+          <div id="db-viewer-meta" class="ops-db-viewer-meta">Loading database rows...</div>
+          <div class="ops-table-wrap ops-table-wrap--db">
+            <table class="ops-table ops-table--db" aria-label="Database rows">
+              <thead id="db-viewer-head"></thead>
+              <tbody id="db-viewer-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div id="panel-top" class="ops-panel" role="tabpanel" hidden>
           <div class="ops-panel-header"><h2>Top Users by tokens</h2></div>
           <div class="ops-table-wrap">
@@ -231,13 +271,16 @@
       </section>
     </main>
 
+    <div id="ops-modal-root" class="ops-modal-root" hidden></div>
+    <div id="ops-toast" class="ops-toast" role="status" aria-live="polite" hidden></div>
+
     <footer class="nse-footer">
       <span>National Stock Exchange — LLM Observability PoC</span>
       <span>Powered by Prometheus · Grafana · LiteLLM · PostgreSQL</span>
     </footer>
 
     <script src="app.js"></script>
-    <script src="observability.js"></script>
-    <script src="dashboard.js"></script>
+    <script src="observability.js?v=20260608-usage-db"></script>
+    <script src="dashboard.js?v=20260608-db-viewer"></script>
   </body>
 </html>
