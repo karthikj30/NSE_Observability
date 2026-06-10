@@ -4,92 +4,203 @@ This document describes how the observability stack fits together, the role of *
 
 Windows users continue to use `scripts/*.ps1`. Linux and macOS use the parallel `scripts/*.sh` entry points (same behavior, no Docker).
 
+**Stack decision:** Metrics and GPU status flow through **Prometheus → Grafana**. Usage, logs, and prompts flow through **LiteLLM callbacks + SQLite/PostgreSQL** (Loki is not used in the current stack).
+
 ---
 
-## High-level system diagram
+## Architecture diagram
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              CLIENTS / USERS                                     │
+│   Browser (NSE Portal)    curl / scripts    OpenAI clients (Bearer API key)     │
+└───────────────┬─────────────────────┬──────────────────────────┬────────────────┘
+                │                     │                          │
+                ▼                     ▼                          ▼
+┌───────────────────────┐  ┌────────────────────┐  ┌────────────────────────────┐
+│   NSE PORTAL  :3080   │  │  EXPORTER  :8000   │  │     LITELLM  :4000         │
+│  server.py + UI       │  │  exporter.py       │  │  config.yaml + callback    │
+│  /api/*  /metrics     │  │  /generate /metrics│  │  /v1/chat/completions      │
+│  /grafana/* proxy     │  └─────────┬──────────┘  └─────────────┬──────────────┘
+└───────────┬───────────┘            │                             │
+            │                        └──────────────┬──────────────┘
+            │                                       ▼
+            │                          ┌────────────────────────┐
+            │                          │     OLLAMA  :11434      │
+            │                          │  tinyllama  phi3:mini   │
+            │                          └────────────────────────┘
+            │
+            ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                         DATA LAYER (SQLite / PostgreSQL)                         │
+│   teams · projects · api_keys · usage_events · request_logs                     │
+└─────────────────────────────────────────────────────────────────────────────────┘
+            ▲                          ▲
+            │                          │
+            │    db_usage_callback     │  POST /api/usage/record
+            │    record_usage        │  POST /api/logs/record
+            └──────────────────────────┘
+
+┌───────────────────────┐       scrape /metrics every 5s       ┌───────────────────┐
+│  EXPORTER  :8000      │ ─────────────────────────────────► │  PROMETHEUS :9090 │
+│  llm_* model metrics  │                                    │  TSDB + alerts    │
+└───────────────────────┘                                    └─────────┬─────────┘
+┌───────────────────────┐       scrape /metrics every 5s               │
+│  NSE PORTAL  :3080    │ ─────────────────────────────────►           │ PromQL
+│  llm_api_key_*        │                                              ▼
+│  host_gpu_* CPU RAM   │                                    ┌───────────────────┐
+└───────────────────────┘                                    │   GRAFANA  :3000  │
+         ▲                                                   │  dashboards JSON  │
+         │ infra.py (nvidia-smi / psutil)                    └─────────┬─────────┘
+         └─────────────────────────────────────────────────────────────┘
+                              embedded in NSE Portal Models tab (/grafana/*)
+```
+
+### System architecture (Mermaid)
 
 ```mermaid
 flowchart TB
   subgraph clients [Clients]
     Browser[NSE Portal Browser]
-    Curl[curl / API clients]
+    Curl[curl / traffic scripts]
     LiteLLMClient[OpenAI-compatible clients]
   end
 
   subgraph portal [NSE Portal :3080]
-    Server[nse-portal/server.py]
-    UI[index.html + dashboard.js]
-    StoreAPI[/api/keys usage]
-    Metrics[/metrics]
-    GrafProxy[/grafana proxy]
+    Server[server.py]
+    UI[index.html · dashboard.js · observability.js]
+    PortalAPI["/api/keys · /api/logs · /api/infra"]
+    PortalMetrics["/metrics\nAPI-key + GPU + CPU + RAM"]
+    GrafProxy["/grafana/* reverse proxy"]
+    ObsPy[observability.py]
   end
 
-  subgraph gateway [Inference gateway]
-    Exporter[ollama-exporter/exporter.py :8000]
-    LiteLLM[LiteLLM proxy :4000 optional]
+  subgraph gateway [Inference gateways]
+    Exporter["Exporter :8000\nollama-exporter/exporter.py"]
+    LiteLLM["LiteLLM :4000\nlitellm/config.yaml"]
+    Callback["db_usage_callback.py"]
   end
 
-  subgraph inference [Inference]
-    Ollama[Ollama :11434]
+  subgraph inference [Inference engine]
+    Ollama["Ollama :11434\ntinyllama · phi3:mini"]
   end
 
-  subgraph metrics [Metrics and logs]
-    Prom[Prometheus :9090]
-    Loki[Loki :3100]
-    DB[(PostgreSQL or SQLite)]
+  subgraph storage [Persistence]
+    DB[("SQLite / PostgreSQL\nteams · api_keys · request_logs")]
+    Disk["logs/requests.jsonl · requests.csv"]
   end
 
-  subgraph viz [Visualization]
-    Grafana[Grafana :3000]
+  subgraph observability [Observability]
+    Prom["Prometheus :9090\nscrape 5s · alert-rules.yml"]
+    Infra["infra.py\nGPU · CPU · RAM sampler"]
+    Grafana["Grafana :3000\nPromQL dashboards"]
   end
 
   Browser --> Server
   Server --> UI
-  Server --> StoreAPI
-  Server --> Metrics
+  Server --> PortalAPI
+  Server --> PortalMetrics
   Server --> GrafProxy
+  Server --> ObsPy
+  Server --> DB
+  Infra --> PortalMetrics
   GrafProxy --> Grafana
+
   Curl --> Exporter
   LiteLLMClient --> LiteLLM
   LiteLLM --> Ollama
+  LiteLLM --> Callback
+  Callback --> DB
+  Callback --> PortalMetrics
+  Callback -->|POST /api/usage/record| Server
+
   Exporter --> Ollama
-  Exporter --> Prom
-  Exporter --> Loki
-  Exporter --> DB
-  LiteLLM --> Ollama
-  LiteLLM --> DB
-  Server --> DB
-  Prom --> Grafana
-  Loki --> Grafana
-  Metrics --> Prom
+  Exporter --> Disk
+  Exporter -->|POST /api/usage/record| Server
+  Exporter -->|POST /api/logs/record| Server
+  Exporter -->|/metrics| Prom
+
+  PortalMetrics --> Prom
+  Prom -->|PromQL| Grafana
+  Prom -->|/api/v1/query| ObsPy
 ```
 
----
+### Metrics & GPU path (Prometheus → Grafana)
 
-## Request path (default stack)
+```mermaid
+flowchart LR
+  subgraph sources [Metric sources]
+    E["Exporter :8000\nllm_requests_total\nllm_request_duration_seconds\nollama_up"]
+    P3080["NSE Portal :3080\nllm_api_key_*_total\nhost_gpu_device_usage_percent\nhost_cpu_usage_percent"]
+  end
+
+  subgraph prom [Prometheus :9090]
+    Scrape["scrape_configs\nollama_exporter · nse_portal"]
+    TSDB[".data/prometheus TSDB"]
+    Alerts["alert-rules.yml"]
+  end
+
+  subgraph grafana [Grafana :3000]
+    AllModels["llm-all-models\nper-model latency · tokens"]
+    ApiKeys["llm-api-keys\nper-key usage · GPU panel"]
+    PerModel["llm-tinyllama · llm-phi3-mini"]
+  end
+
+  E -->|GET /metrics| Scrape
+  P3080 -->|GET /metrics| Scrape
+  Scrape --> TSDB
+  TSDB --> Alerts
+  TSDB -->|PromQL| AllModels
+  TSDB -->|PromQL| ApiKeys
+  TSDB -->|PromQL| PerModel
+```
+
+### LiteLLM request path
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant L as LiteLLM :4000
+  participant O as Ollama :11434
+  participant CB as db_usage_callback
+  participant DB as SQLite / PostgreSQL
+  participant N as NSE Portal :3080
+  participant P as Prometheus :9090
+  participant G as Grafana :3000
+
+  C->>L: POST /v1/chat/completions (Bearer sk-tiny-A-1)
+  L->>O: ollama/tinyllama generate
+  O-->>L: tokens + latency
+  L->>CB: success_callback / failure_callback
+  CB->>DB: record_usage + record_request_log
+  CB->>N: observe_api_key_request → /metrics gauges
+  CB->>N: POST /api/usage/record
+  P->>N: scrape /metrics every 5s
+  G->>P: PromQL (llm_api_key_*, host_gpu_*)
+  C->>N: GET /api/keys (live dashboard)
+```
+
+### Exporter request path (direct /generate)
 
 ```mermaid
 sequenceDiagram
   participant C as Client
   participant E as Exporter :8000
   participant O as Ollama :11434
-  participant P as Prometheus
-  participant L as Loki
-  participant G as Grafana
+  participant P as Prometheus :9090
   participant N as NSE Portal :3080
+  participant G as Grafana :3000
 
   C->>E: POST /generate (+ optional X-API-Key)
-  E->>O: /api/generate
+  E->>O: POST /api/generate
   O-->>E: tokens + latency
-  E->>E: Prometheus counters/histograms
-  E->>L: push log stream
-  E->>N: record_usage (if key present)
+  E->>E: llm_* Prometheus counters on /metrics
+  E->>N: POST /api/usage/record + /api/logs/record
+  E->>E: append logs/requests.jsonl
   P->>E: scrape /metrics every 5s
+  P->>N: scrape /metrics every 5s
   G->>P: PromQL queries
-  G->>L: LogQL queries
-  N->>P: scrape /metrics
-  C->>N: GET /api/keys, dashboards
-  N->>G: reverse proxy /grafana/*
+  C->>N: GET /api/keys, /grafana/* dashboards
 ```
 
 ---
@@ -112,22 +223,23 @@ Prometheus does **not** run inference; it only collects numeric samples the expo
 | Use case | How this project uses it |
 |----------|---------------------------|
 | **LLM ops dashboards** | JSON under `grafana/dashboards/` (generated by `scripts/build-dashboards.py`, `scripts/build-api-dashboard.py`), provisioned via `grafana/provisioning/`. |
-| **Multi-datasource views** | `grafana/provisioning/datasources/datasources.yml` — Prometheus (metrics) + Loki (request logs). |
+| **Prometheus datasource** | `grafana/provisioning/datasources/datasources.yml` — Prometheus only (`uid: prometheus`). All panels use PromQL. |
 | **Per-model and API-key views** | Dashboards: TinyLlama, Phi-3 Mini, All Models, API Keys & Usage. |
 | **Embedded in NSE portal** | `nse-portal/server.py` proxies `/grafana/*` so the Models tab embeds dashboards with shared theme. |
 
 Grafana does **not** store business usage rows for API keys; that lives in PostgreSQL/SQLite via `monitoring/store.py`.
 
-### LiteLLM (optional)
+### LiteLLM
 
 | Use case | How this project uses it |
 |----------|---------------------------|
 | **OpenAI-compatible proxy** | `litellm/config.yaml` maps virtual keys to `ollama/tinyllama` and `ollama/phi3:mini` on port **4000**. |
 | **Centralized API key routing** | Same seed keys as the NSE dashboard (Project A–D). Clients use `Authorization: Bearer <key>`. |
-| **Usage persistence** | `litellm/db_usage_callback.py` writes token/latency events to the same DB as the exporter via `monitoring.store.record_usage`. |
-| **Production-shaped path** | README notes replacing the PoC exporter with LiteLLM/vLLM/TGI in production while keeping Prometheus + Grafana. |
+| **Usage persistence** | `litellm/db_usage_callback.py` writes token/latency/prompt events to DB via `monitoring.store.record_usage` and `record_request_log`. |
+| **Prometheus metrics bridge** | Callback calls `observe_api_key_request()` → portal `/metrics` → Prometheus scrape → Grafana API-key + GPU panels. |
+| **Production-shaped path** | Primary inference path alongside the PoC exporter; keeps Prometheus + Grafana as the metrics platform. |
 
-LiteLLM is **optional** for the default demo: `./scripts/start-stack.sh` runs exporter → Ollama without LiteLLM. Start LiteLLM when you want proxy-style clients on `:4000`.
+Start LiteLLM separately: `./scripts/start-litellm.sh` (stack starts exporter + portal + Prometheus + Grafana via `./scripts/start-stack.sh`).
 
 ---
 
@@ -139,9 +251,8 @@ LiteLLM is **optional** for the default demo: `./scripts/start-stack.sh` runs ex
 | 8000 | Ollama exporter / gateway | `ollama-exporter/exporter.py` |
 | 3080 | NSE portal | `nse-portal/server.py`, `dashboard.js`, `observability.js` |
 | 9090 | Prometheus | `prometheus/prometheus.yml`, `prometheus/alert-rules.yml` |
-| 3100 | Loki | `loki/loki-config.yml` |
 | 3000 | Grafana | `grafana/custom.ini`, `grafana/provisioning/*`, `grafana/dashboards/*.json` |
-| 4000 | LiteLLM (optional) | `litellm/config.yaml`, `litellm/db_usage_callback.py` |
+| 4000 | LiteLLM | `litellm/config.yaml`, `litellm/db_usage_callback.py` |
 | 5432 | PostgreSQL (optional) | `db/schema.sql`, `db/seed.sql` |
 
 ---
@@ -201,7 +312,6 @@ flowchart TB
   subgraph L4 [Layer 4 — Config & data]
     promYml["prometheus/prometheus.yml"]
     alerts["prometheus/alert-rules.yml"]
-    lokiYml["loki/loki-config.yml"]
     grafIni["grafana/custom.ini"]
     grafDS["grafana/provisioning/datasources/datasources.yml"]
     grafProv["grafana/provisioning/dashboards/dashboards.yml"]
@@ -220,7 +330,6 @@ flowchart TB
   setupSh --> initDbSh
   setupSh --> brandSh
   startSh --> promYml
-  startSh --> lokiYml
   startSh --> grafIni
   startSh --> exporter
   startSh --> portal
@@ -263,11 +372,9 @@ flowchart TB
   promYml -.->|scrape :3080/metrics| portal
   alerts --> promYml
   grafDS -.-> promYml
-  grafDS -.-> lokiYml
   grafProv --> grafJson
   grafJson -.->|PromQL uid=prometheus| promYml
-  grafJson -.->|LogQL uid=loki| lokiYml
-  exporter -.->|push logs| lokiYml
+  callback -.->|POST /api/usage/record| portal
   trafficSh -.->|POST /generate| exporter
 
   click envYml "environment.yml"
@@ -325,10 +432,10 @@ flowchart TD
   sync --> b1
   sync --> b2
 
-  install --> tools[".tools/prometheus grafana loki"]
+  install --> tools[".tools/prometheus grafana"]
   start --> tools
   start --> pids[".run/*.pid"]
-  start --> data[".data/prometheus grafana loki"]
+  start --> data[".data/prometheus grafana"]
 
   click env "environment.yml"
   click slib "scripts/lib/stack.sh"
@@ -340,7 +447,7 @@ flowchart TD
 | Script | Starts / calls | Key outputs |
 |--------|----------------|-------------|
 | [scripts/setup.sh](scripts/setup.sh) | [install-tools.sh](scripts/install-tools.sh), [build-dashboards.py](scripts/build-dashboards.py), [build-api-dashboard.py](scripts/build-api-dashboard.py), [init-db.sh](scripts/init-db.sh), [apply-grafana-branding.sh](scripts/apply-grafana-branding.sh) | `.tools/`, dashboard JSON, DB |
-| [scripts/start-stack.sh](scripts/start-stack.sh) | Prometheus, Loki, Grafana, [exporter.py](ollama-exporter/exporter.py), [server.py](nse-portal/server.py) | `.run/*.pid`, running stack |
+| [scripts/start-stack.sh](scripts/start-stack.sh) | Prometheus, Grafana, [exporter.py](ollama-exporter/exporter.py), [server.py](nse-portal/server.py) | `.run/*.pid`, running stack |
 | [scripts/lib/stack.sh](scripts/lib/stack.sh) | Shared by all `*.sh`; writes [dashboards.yml](grafana/provisioning/dashboards/dashboards.yml) path | — |
 
 ---
@@ -464,18 +571,15 @@ flowchart TB
     bc["grafana/branding/nse-custom.css"]
   end
 
-  subgraph loki [Loki]
-    lc["loki/loki-config.yml"]
-  end
-
   exp["ollama-exporter/exporter.py"]
   prt["nse-portal/server.py"]
+  cb["litellm/db_usage_callback.py"]
+  infraPy["monitoring/infra.py"]
 
   ar -->|rule_files| py
   py -->|scrape :8000| exp
   py -->|scrape :3080/metrics| prt
   ds -->|url :9090| py
-  ds -->|url :3100| lc
   dp -->|options.path| dj
   dp --> dj2
   dp --> dj3
@@ -485,8 +589,9 @@ flowchart TB
   b1 --> dj4
   b2["scripts/build-api-dashboard.py"] --> dj2
   dj -->|uid prometheus| py
-  dj -->|uid loki| lc
-  exp -->|LOKI_URL push| lc
+  dj2 -->|host_gpu_* metrics| prt
+  cb -->|observe_api_key_request| prt
+  infraPy -->|GPU CPU RAM gauges| prt
   ci -->|GF_PATHS_*| dp
   brand["scripts/apply-grafana-branding.sh"] --> bc
 
@@ -499,8 +604,7 @@ flowchart TB
 |-------------|----------|------------------|
 | [prometheus/prometheus.yml](prometheus/prometheus.yml) | [start-stack.sh](scripts/start-stack.sh) | Scrapes [exporter.py](ollama-exporter/exporter.py), [server.py](nse-portal/server.py) `/metrics` |
 | [prometheus/alert-rules.yml](prometheus/alert-rules.yml) | referenced in `prometheus.yml` | PromQL on `llm_*` metrics |
-| [loki/loki-config.yml](loki/loki-config.yml) | [start-stack.sh](scripts/start-stack.sh) | Receives pushes from exporter |
-| [grafana/provisioning/datasources/datasources.yml](grafana/provisioning/datasources/datasources.yml) | Grafana startup | UID `prometheus` + `loki` used in dashboard JSON |
+| [grafana/provisioning/datasources/datasources.yml](grafana/provisioning/datasources/datasources.yml) | Grafana startup | UID `prometheus` — all panels use PromQL |
 | [grafana/provisioning/dashboards/dashboards.yml](grafana/provisioning/dashboards/dashboards.yml) | [stack.sh](scripts/lib/stack.sh) `sync_grafana_dashboards` | Loads all `grafana/dashboards/*.json` |
 | [grafana/custom.ini](grafana/custom.ini) | `GF_PATHS_CONFIG` in [stack.sh](scripts/lib/stack.sh) | Anonymous embed; home dashboard `llm-all-models` |
 | [litellm/config.yaml](litellm/config.yaml) | [start-litellm.sh](scripts/start-litellm.sh) | Routes keys → Ollama; callbacks → [db_usage_callback.py](litellm/db_usage_callback.py) |
@@ -516,24 +620,25 @@ flowchart LR
   ollama["Ollama :11434"]
   portal["portal :3080"]
   prom["Prometheus :9090"]
-  loki["Loki :3100"]
   graf["Grafana :3000"]
-  lit["LiteLLM :4000 optional"]
+  lit["LiteLLM :4000"]
+  cb["db_usage_callback"]
   db[("SQLite / PostgreSQL")]
 
   client -->|POST /generate| exp
   client -->|Bearer key| lit
   lit --> ollama
+  lit --> cb
+  cb -->|record_usage| db
+  cb -->|observe_api_key_request| portal
   exp --> ollama
   exp -->|POST /api/usage/record| portal
+  exp -->|POST /api/logs/record| portal
   exp -->|validate_request| db
   portal --> db
-  lit -->|record_usage| db
   prom -->|scrape /metrics| exp
   prom -->|scrape /metrics| portal
-  exp -->|push| loki
   graf -->|PromQL| prom
-  graf -->|LogQL| loki
   client -->|GET /api/*| portal
   portal -->|proxy /grafana| graf
   obs["observability.py"] -->|GET /requests| exp
@@ -576,7 +681,7 @@ Each row lists **outbound integrations** (click to open).
 
 | File | Integrates with |
 |------|-----------------|
-| [ollama-exporter/exporter.py](ollama-exporter/exporter.py) | → Ollama; → Loki; → [portal](nse-portal/server.py) `/api/usage/record`; → [store.validate_request](monitoring/store.py); `/metrics` ← [prometheus.yml](prometheus/prometheus.yml); logs → `logs/requests.jsonl` |
+| [ollama-exporter/exporter.py](ollama-exporter/exporter.py) | → Ollama; → [portal](nse-portal/server.py) `/api/usage/record` + `/api/logs/record`; → [store.validate_request](monitoring/store.py); `/metrics` ← [prometheus.yml](prometheus/prometheus.yml); logs → `logs/requests.jsonl` |
 | [ollama-exporter/requirements.txt](ollama-exporter/requirements.txt) | Overlaps [environment.yml](environment.yml) (`prometheus-client`) |
 
 #### `nse-portal/`
@@ -598,15 +703,14 @@ Each row lists **outbound integrations** (click to open).
 | [litellm/config.yaml](litellm/config.yaml) | Ollama `:11434`; env `DATABASE_URL`; callback `db_usage` |
 | [litellm/db_usage_callback.py](litellm/db_usage_callback.py) | LiteLLM success/failure → [store.record_usage](monitoring/store.py), [metrics.observe_api_key_request](monitoring/metrics.py) |
 
-#### `prometheus/` · `loki/` · `grafana/`
+#### `prometheus/` · `grafana/`
 
 | File | Integrates with |
 |------|-----------------|
 | [prometheus/prometheus.yml](prometheus/prometheus.yml) | Scrapes exporter + portal; loads [alert-rules.yml](prometheus/alert-rules.yml) |
 | [prometheus/alert-rules.yml](prometheus/alert-rules.yml) | PromQL on metrics from [exporter.py](ollama-exporter/exporter.py) |
-| [loki/loki-config.yml](loki/loki-config.yml) | Storage under `.data/loki`; ingest from exporter |
 | [grafana/custom.ini](grafana/custom.ini) | Grafana process flags from [stack.sh](scripts/lib/stack.sh) |
-| [grafana/provisioning/datasources/datasources.yml](grafana/provisioning/datasources/datasources.yml) | Points to Prometheus + Loki URLs |
+| [grafana/provisioning/datasources/datasources.yml](grafana/provisioning/datasources/datasources.yml) | Points to Prometheus (`http://localhost:9090`) |
 | [grafana/provisioning/dashboards/dashboards.yml](grafana/provisioning/dashboards/dashboards.yml) | File provider → [grafana/dashboards/](grafana/dashboards/) |
 | [grafana/dashboards/llm-all-models.json](grafana/dashboards/llm-all-models.json) | Generated by [build-dashboards.py](scripts/build-dashboards.py) |
 | [grafana/dashboards/llm-tinyllama.json](grafana/dashboards/llm-tinyllama.json) | Generated by [build-dashboards.py](scripts/build-dashboards.py) |
@@ -664,8 +768,8 @@ Each row lists **outbound integrations** (click to open).
 ### Logs
 
 1. Exporter appends `logs/requests.jsonl` and `logs/requests.csv`.
-2. Exporter pushes labels to Loki (`job`, `model`, `status`, etc.).
-3. Grafana log panels query Loki.
+2. Exporter and LiteLLM callback write to `request_logs` in SQLite/PostgreSQL via NSE Portal APIs.
+3. NSE Portal **Logs** and **Recent Prompts** tabs read `/api/logs` (not Grafana).
 
 ### Usage / billing-style data
 
@@ -804,8 +908,8 @@ Shared library: `scripts/lib/stack.sh` (Linux/macOS) mirrors `scripts/lib/stack.
 
 | Path | Contents |
 |------|----------|
-| `.tools/` | Downloaded Prometheus, Grafana, Loki binaries |
-| `.data/` | Prometheus TSDB, Grafana data, Loki chunks, SQLite DB |
+| `.tools/` | Downloaded Prometheus, Grafana binaries |
+| `.data/` | Prometheus TSDB, Grafana data, SQLite DB |
 | `.run/` | `*.pid` files for stack processes |
 | `logs/` | `requests.jsonl`, `requests.csv` |
 
