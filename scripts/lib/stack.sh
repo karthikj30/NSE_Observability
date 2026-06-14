@@ -10,8 +10,6 @@ export STACK_ENV_NAME="llm-monitoring-poc"
 
 export STACK_PROMETHEUS_VERSION="3.12.0"
 export STACK_GRAFANA_VERSION="11.4.0"
-export STACK_LOKI_VERSION="3.3.2"
-
 _stack_os() {
   uname -s | tr '[:upper:]' '[:lower:]'
 }
@@ -134,21 +132,6 @@ get_grafana_server() {
     return 1
   fi
   echo "${binary}|${home}"
-}
-
-get_loki_binary() {
-  local binary="${STACK_TOOLS_DIR}/loki/loki"
-  if [[ -x "${binary}" ]]; then
-    echo "${binary}"
-    return
-  fi
-  binary="$(find "${STACK_TOOLS_DIR}/loki" -type f -perm -111 ! -name '*.exe' \( -name loki -o -name 'loki-*' \) 2>/dev/null | head -n 1 || true)"
-  if [[ -n "${binary}" ]]; then
-    echo "${binary}"
-    return
-  fi
-  echo "Loki not installed. Run ./scripts/install-tools.sh" >&2
-  return 1
 }
 
 stop_process_on_port() {
@@ -275,20 +258,6 @@ wait_grafana_ready() {
     sleep 2
   done
   echo "Warning: Grafana did not confirm llm-all-models dashboard within ${timeout_sec}s."
-  return 1
-}
-
-wait_loki_ready() {
-  local timeout_sec="${1:-30}"
-  local deadline=$((SECONDS + timeout_sec))
-  while (( SECONDS < deadline )); do
-    if curl -sf "http://127.0.0.1:3100/ready" 2>/dev/null | grep -q '^ready'; then
-      echo "Loki ready."
-      return 0
-    fi
-    sleep 1
-  done
-  echo "Warning: Loki did not report ready within ${timeout_sec}s."
   return 1
 }
 

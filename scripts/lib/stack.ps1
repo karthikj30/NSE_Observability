@@ -7,7 +7,6 @@ $script:StackEnvName = "llm-monitoring-poc"
 
 $script:StackPrometheusVersion = "3.12.0"
 $script:StackGrafanaVersion = "11.4.0"
-$script:StackLokiVersion = "3.3.2"
 $script:CondaExe = $null
 
 function Initialize-Conda {
@@ -93,14 +92,6 @@ function Get-GrafanaServer {
         Binary = $match.FullName
         Home = (Resolve-Path (Join-Path $match.FullName "..\..")).Path
     }
-}
-
-function Get-LokiBinary {
-    $candidate = Join-Path $StackToolsDir "loki\loki.exe"
-    if (-not (Test-Path $candidate)) {
-        throw "Loki not installed. Run .\scripts\install-tools.ps1"
-    }
-    return $candidate
 }
 
 function Stop-ProcessOnPort {

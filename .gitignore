@@ -1,6 +1,8 @@
 # logs/
 # .run/
 # .data/
+.env
+llm-monitoring-images.tar
 .tools/
 __pycache__/
 *.py[cod]

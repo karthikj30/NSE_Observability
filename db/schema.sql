@@ -62,7 +62,7 @@ CREATE INDEX IF NOT EXISTS idx_usage_events_team ON usage_events(team_name);
 CREATE INDEX IF NOT EXISTS idx_usage_events_project ON usage_events(project_name);
 CREATE INDEX IF NOT EXISTS idx_usage_events_model ON usage_events(model);
 
--- Full request logs (prompts, completions, errors) — replaces Loki for portal queries.
+-- Full request logs (prompts, completions, errors) for portal queries and LiteLLM callbacks.
 CREATE TABLE IF NOT EXISTS request_logs (
     id                  BIGSERIAL PRIMARY KEY,
     request_id          TEXT NOT NULL,

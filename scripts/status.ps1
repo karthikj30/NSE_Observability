@@ -27,7 +27,9 @@ if (Test-Path $StackPidDir) {
 }
 Write-Host ""
 
+Test-Url "NSE Portal" "http://localhost:3080/api/keys"
 Test-Url "Grafana" "http://localhost:3000/api/health"
 Test-Url "Prometheus" "http://localhost:9090/-/healthy"
 Test-Url "Exporter" "http://localhost:8000/health"
+Test-Url "LiteLLM" "http://localhost:4000/health/liveliness"
 Test-Url "Ollama" "http://localhost:11434/api/version"

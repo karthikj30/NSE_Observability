@@ -1,0 +1,13 @@
+.git
+.cursor
+.tools
+.run
+.data
+logs
+__pycache__
+*.py[cod]
+.pytest_cache
+*.md
+architecture*.html
+agent-transcripts
+llm-monitoring-images.tar

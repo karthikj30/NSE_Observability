@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("LLM_DB_URL") or "").strip()
 USE_SQLITE = os.getenv("USE_SQLITE", "").lower() in {"1", "true", "yes", "on"}
 SQLITE_PATH = Path(os.getenv("SQLITE_PATH", str(_PROJECT_ROOT / ".data" / "llm_monitoring.db")))
 

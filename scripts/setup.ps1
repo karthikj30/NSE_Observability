@@ -1,4 +1,4 @@
-# One-time setup: conda env, Grafana/Loki binaries, dashboard JSON.
+# One-time setup: conda env, Grafana binaries, dashboard JSON.
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "lib\stack.ps1")
 

@@ -33,7 +33,9 @@ if [[ -d "${STACK_PID_DIR}" ]]; then
 fi
 echo ""
 
+test_url "NSE Portal" "http://localhost:3080/api/keys"
 test_url "Grafana" "http://localhost:3000/api/health"
 test_url "Prometheus" "http://localhost:9090/-/healthy"
 test_url "Exporter" "http://localhost:8000/health"
+test_url "LiteLLM" "http://localhost:4000/health/liveliness"
 test_url "Ollama" "http://localhost:11434/api/version"

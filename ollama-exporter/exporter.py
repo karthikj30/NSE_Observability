@@ -29,12 +29,6 @@ JSONL_LOG_PATH = Path(os.getenv("JSONL_LOG_PATH", str(LOG_DIR / "requests.jsonl"
 LOG_PROMPT_TEXT = os.getenv("LOG_PROMPT_TEXT", "true").lower() in {"1", "true", "yes", "on"}
 PROMPT_PREVIEW_CHARS = int(os.getenv("PROMPT_PREVIEW_CHARS", "120"))
 MAX_RECENT_REQUESTS = int(os.getenv("MAX_RECENT_REQUESTS", "500"))
-LOKI_URL = os.getenv("LOKI_URL", "").strip()
-USE_LOKI = os.getenv("USE_LOKI", "").lower() in {"1", "true", "yes", "on"}
-if not LOKI_URL and USE_LOKI:
-    LOKI_URL = "http://127.0.0.1:3100/loki/api/v1/push"
-LOKI_TIMEOUT_SECONDS = float(os.getenv("LOKI_TIMEOUT_SECONDS", "2"))
-
 CSV_FIELDS = [
     "timestamp",
     "request_id",
@@ -182,38 +176,6 @@ def write_csv(record):
         writer.writerow(record)
 
 
-def push_loki(record):
-    if not LOKI_URL:
-        return
-
-    log_record = dict(record)
-    log_record["level"] = "info" if record["status"] == "success" else "error"
-    if not log_record.get("error"):
-        log_record.pop("error", None)
-
-    labels = {
-        "job": "ollama_exporter",
-        "model": record["model"],
-        "status": record["status"],
-    }
-    stream = {
-        "stream": labels,
-        "values": [[str(time.time_ns()), json.dumps(log_record, ensure_ascii=False)]],
-    }
-    payload = json.dumps({"streams": [stream]}).encode("utf-8")
-    req = urllib.request.Request(
-        LOKI_URL,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=LOKI_TIMEOUT_SECONDS):
-            return
-    except Exception as exc:
-        print(json.dumps({"event": "loki_push_failed", "error": str(exc)}), flush=True)
-
-
 def update_prompt_stats(record):
     key = (record["model"], record["prompt_hash"])
     stats = PROMPT_STATS.setdefault(
@@ -254,7 +216,6 @@ def record_request(record):
         write_csv(record)
 
     print(json.dumps({"event": "llm_request", **record}, ensure_ascii=False), flush=True)
-    push_loki(record)
 
 
 def check_ollama():
@@ -563,7 +524,6 @@ class Handler(BaseHTTPRequestHandler):
                     "ollama_up": is_up,
                     "ollama_base_url": OLLAMA_BASE_URL,
                     "log_prompt_text": LOG_PROMPT_TEXT,
-                    "loki_enabled": bool(LOKI_URL),
                 },
             )
             return
@@ -617,7 +577,6 @@ class Handler(BaseHTTPRequestHandler):
                     "csv": str(CSV_LOG_PATH),
                     "jsonl": str(JSONL_LOG_PATH),
                     "prompt_text_enabled": LOG_PROMPT_TEXT,
-                    "loki_enabled": bool(LOKI_URL),
                 },
             },
         )

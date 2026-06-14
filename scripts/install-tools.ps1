@@ -1,4 +1,4 @@
-# Download portable Prometheus, Grafana, and Loki binaries (no Docker required).
+# Download portable Prometheus and Grafana binaries (no Docker required).
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "lib\stack.ps1")
 

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Monitoring POC — Architecture Diagram</title>
+  <link rel="icon" href="nse-portal/assets/nse-icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #161922;
+      --surface-2: #1e2433;
+      --border: #2f3648;
+      --text: #e8eaef;
+      --muted: #8b93a7;
+      --purple: #6b4fd4;
+      --teal: #2dd4bf;
+      --orange: #f58220;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --gold: #eab308;
+      --radius: 14px;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef1f8;
+      --surface: #ffffff;
+      --surface-2: #f4f6fb;
+      --border: #d4dae8;
+      --text: #1a1f36;
+      --muted: #5c6478;
+      --purple: #3c348b;
+      --teal: #0d9488;
+      --shadow: 0 8px 32px rgba(60, 52, 139, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .page-header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    html[data-theme="light"] .page-header h1 { color: var(--purple); }
+
+    .page-header__actions { display: flex; gap: 0.5rem; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn:hover { border-color: var(--teal); }
+
+    .canvas {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend span { display: flex; align-items: center; gap: 0.4rem; }
+    .legend i {
+      width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    }
+
+    /* ── Diagram grid ── */
+    .arch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto auto auto auto auto auto;
+      gap: 0;
+      padding: 1rem 0;
+    }
+
+    .arch__wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    .arch__wires line,
+    .arch__wires path {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .arch__wires .wire--request { stroke: var(--muted); stroke-dasharray: 6 4; opacity: 0.7; }
+    .arch__wires .wire--data { stroke: var(--blue); stroke-dasharray: 5 3; opacity: 0.85; }
+    .arch__wires .wire--metrics { stroke: var(--orange); stroke-width: 2.5; }
+    .arch__wires .wire--promql { stroke: var(--gold); }
+    .arch__wires .wire--embed { stroke: var(--purple); stroke-dasharray: 4 4; opacity: 0.8; }
+
+    .arch__wires marker path { fill: var(--muted); }
+    .arch__wires #arrow-metrics path { fill: var(--orange); }
+    .arch__wires #arrow-data path { fill: var(--blue); }
+    .arch__wires #arrow-promql path { fill: var(--gold); }
+
+    .arch > *:not(.arch__wires) { position: relative; z-index: 1; }
+
+    /* Row placements */
+    .row-clients  { grid-column: 1 / -1; grid-row: 1; margin-bottom: 2.5rem; }
+    .row-portal   { grid-column: 1; grid-row: 2; padding: 0 0.5rem; }
+    .row-exporter { grid-column: 2; grid-row: 2; padding: 0 0.5rem; }
+    .row-litellm  { grid-column: 3; grid-row: 2; padding: 0 0.5rem; }
+    .row-ollama   { grid-column: 2 / 4; grid-row: 3; margin: 2rem 0 2.5rem; display: flex; justify-content: center; }
+    .row-data     { grid-column: 1 / -1; grid-row: 4; margin-bottom: 1.5rem; }
+    .row-callbacks { grid-column: 1 / -1; grid-row: 5; margin-bottom: 2.5rem; }
+    .row-obs      { grid-column: 1 / -1; grid-row: 6; }
+
+    /* ── Box component ── */
+    .box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .box__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .box__port {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      font-family: Consolas, monospace;
+    }
+
+    html[data-theme="light"] .box__port { background: rgba(0,0,0,0.06); }
+
+    .box__body { padding: 0.85rem 1rem 1rem; }
+
+    .box__file {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-family: Consolas, monospace;
+    }
+
+    .box__tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      color: var(--muted);
+    }
+
+    /* Color themes */
+    .box--clients .box__head { background: linear-gradient(135deg, #2a3042, #1c2030); color: var(--text); }
+    .box--portal  { border-color: var(--purple); }
+    .box--portal .box__head { background: linear-gradient(135deg, var(--purple), #4a3fa0); color: #fff; }
+    .box--portal .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--exporter { border-color: var(--teal); }
+    .box--exporter .box__head { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; }
+    .box--exporter .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--litellm { border-color: var(--orange); }
+    .box--litellm .box__head { background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; }
+    .box--litellm .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--ollama { border-color: var(--green); min-width: 280px; }
+    .box--ollama .box__head { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .box--ollama .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--data { border-color: var(--blue); }
+    .box--data .box__head { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+
+    .box--prom { border-color: var(--red); }
+    .box--prom .box__head { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
+    .box--prom .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--graf { border-color: var(--gold); }
+    .box--graf .box__head { background: linear-gradient(135deg, #ca8a04, #a16207); color: #fff; }
+    .box--graf .box__port { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .box--metrics-src { border-color: var(--border); }
+    .box--metrics-src .box__head {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    /* Clients wide box */
+    .clients-inner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+
+    .client-chip {
+      text-align: center;
+      padding: 0.85rem 0.5rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .client-chip small {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Callback row */
+    .callbacks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .callback-card {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px dashed var(--blue);
+      background: rgba(59, 130, 246, 0.08);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .callback-card code {
+      display: block;
+      margin-top: 0.3rem;
+      font-family: Consolas, monospace;
+      color: var(--teal);
+      font-size: 0.78rem;
+    }
+
+    html[data-theme="light"] .callback-card code { color: var(--purple); }
+
+    /* Observability panel */
+    .obs-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .obs-panel__title {
+      text-align: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1rem 1.25rem;
+      align-items: center;
+    }
+
+    .obs-src { grid-row: span 2; display: flex; flex-direction: column; gap: 1rem; }
+
+    .obs-prom { grid-column: 3; grid-row: 1; }
+    .obs-graf { grid-column: 3; grid-row: 2; }
+
+    .obs-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      font-size: 0.68rem;
+      color: var(--orange);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .obs-arrow::before {
+      content: "→";
+      font-size: 1.4rem;
+      color: var(--orange);
+    }
+
+    .obs-arrow--down {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      justify-self: center;
+      align-self: center;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .obs-embed {
+      grid-column: 4;
+      grid-row: 1 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px dashed var(--purple);
+      background: rgba(107, 79, 212, 0.1);
+      font-size: 0.78rem;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .obs-embed strong { color: var(--purple); display: block; margin-bottom: 0.35rem; }
+
+    .infra-note {
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      font-style: italic;
+    }
+
+    .infra-note code { color: var(--teal); font-size: 0.7rem; }
+
+    .flow-label {
+      position: absolute;
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .arch { grid-template-columns: 1fr; }
+      .row-portal, .row-exporter, .row-litellm, .row-ollama { grid-column: 1; }
+      .clients-inner { grid-template-columns: 1fr; }
+      .obs-grid { grid-template-columns: 1fr; }
+      .obs-src, .obs-prom, .obs-graf, .obs-embed { grid-column: 1; grid-row: auto; }
+      .arch__wires { display: none; }
+    }
+
+    @media print {
+      .page-header__actions { display: none; }
+      .box:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>LLM Monitoring POC — System Architecture</h1>
+    <div class="page-header__actions">
+      <button class="btn" id="theme-btn" type="button">Light / Dark</button>
+      <button class="btn" onclick="window.print()" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <main class="canvas">
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--muted)"></i> Client requests</span>
+      <span><i style="background:var(--blue)"></i> Usage &amp; logs → DB</span>
+      <span><i style="background:var(--orange)"></i> Metrics scrape (5s)</span>
+      <span><i style="background:var(--gold)"></i> PromQL queries</span>
+      <span><i style="background:var(--purple)"></i> Grafana embed</span>
+    </div>
+
+    <div class="arch" id="arch-diagram">
+      <!-- SVG connector layer (positioned via JS on load) -->
+      <svg class="arch__wires" id="arch-wires" aria-hidden="true">
+        <defs>
+          <marker id="arrow-req" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#8b93a7"/>
+          </marker>
+          <marker id="arrow-data" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#3b82f6"/>
+          </marker>
+          <marker id="arrow-metrics" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#f58220"/>
+          </marker>
+          <marker id="arrow-promql" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#eab308"/>
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ROW 1: Clients -->
+      <div class="row-clients">
+        <div class="box box--clients">
+          <div class="box__head">Clients / Users</div>
+          <div class="clients-inner">
+            <div class="client-chip" id="node-browser">
+              Browser
+              <small>NSE Portal UI</small>
+            </div>
+            <div class="client-chip" id="node-curl">
+              curl / scripts
+              <small>Traffic generators</small>
+            </div>
+            <div class="client-chip" id="node-openai">
+              OpenAI clients
+              <small>Bearer API key</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Services -->
+      <div class="row-portal">
+        <div class="box box--portal" id="node-portal">
+          <div class="box__head">
+            <span>NSE Portal</span>
+            <span class="box__port">:3080</span>
+          </div>
+          <div class="box__body">
+            <div class="box__file">server.py + UI</div>
+            <div class="box__tags">
+              <span class="tag">/api/*</span>
+              <span class="tag">/metrics</span>
+              <span class="tag">/grafana/* proxy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-exporter">
+        <div class="box box--exporter" id="node-exporter">
+          <div class="box__head">
+            <span>Exporter</span>
+            <span class="box__port">:8000</span>
+          </div>
+          <div class="box__body">
+            <div class="box__file">exporter.py</div>
+            <div class="box__tags">
+              <span class="tag">/generate</span>
+              <span class="tag">/metrics</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-litellm">
+        <div class="box box--litellm" id="node-litellm">
+          <div class="box__head">
+            <span>LiteLLM</span>
+            <span class="box__port">:4000</span>
+          </div>
+          <div class="box__body">
+            <div class="box__file">config.yaml + callback</div>
+            <div class="box__tags">
+              <span class="tag">/v1/chat/completions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 3: Ollama -->
+      <div class="row-ollama">
+        <div class="box box--ollama" id="node-ollama">
+          <div class="box__head">
+            <span>Ollama</span>
+            <span class="box__port">:11434</span>
+          </div>
+          <div class="box__body">
+            <div class="box__tags">
+              <span class="tag">tinyllama</span>
+              <span class="tag">phi3:mini</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 4: Data layer -->
+      <div class="row-data">
+        <div class="box box--data" id="node-data">
+          <div class="box__head">Data Layer — SQLite / PostgreSQL</div>
+          <div class="box__body">
+            <div class="box__tags">
+              <span class="tag">teams</span>
+              <span class="tag">projects</span>
+              <span class="tag">api_keys</span>
+              <span class="tag">usage_events</span>
+              <span class="tag">request_logs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 5: Callbacks -->
+      <div class="row-callbacks">
+        <div class="callbacks">
+          <div class="callback-card">
+            LiteLLM callback
+            <code>db_usage_callback · record_usage</code>
+          </div>
+          <div class="callback-card">
+            Exporter → Portal APIs
+            <code>POST /api/usage/record · /api/logs/record</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 6: Observability -->
+      <div class="row-obs">
+        <div class="obs-panel">
+          <div class="obs-panel__title">Metrics &amp; GPU path — Prometheus → Grafana</div>
+          <div class="obs-grid">
+            <div class="obs-src">
+              <div class="box box--metrics-src box--exporter" id="node-exp-metrics" style="border-color:var(--teal)">
+                <div class="box__head" style="background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff">
+                  Exporter <span class="box__port" style="background:rgba(255,255,255,.2);color:#fff">:8000</span>
+                </div>
+                <div class="box__body">
+                  <div class="box__tags">
+                    <span class="tag">llm_requests_total</span>
+                    <span class="tag">llm_request_duration_seconds</span>
+                    <span class="tag">ollama_up</span>
+                  </div>
+                </div>
+              </div>
+              <div class="box box--metrics-src box--portal" id="node-portal-metrics" style="border-color:var(--purple)">
+                <div class="box__head" style="background:linear-gradient(135deg,var(--purple),#4a3fa0);color:#fff">
+                  NSE Portal <span class="box__port" style="background:rgba(255,255,255,.2);color:#fff">:3080</span>
+                </div>
+                <div class="box__body">
+                  <div class="box__tags">
+                    <span class="tag">llm_api_key_*</span>
+                    <span class="tag">host_gpu_*</span>
+                    <span class="tag">host_cpu_usage_percent</span>
+                  </div>
+                  <p class="infra-note"><code>infra.py</code> — nvidia-smi / psutil</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="obs-arrow" style="grid-column:2;grid-row:1">scrape<br>/metrics<br>every 5s</div>
+            <div class="obs-arrow" style="grid-column:2;grid-row:2">scrape<br>/metrics<br>every 5s</div>
+
+            <div class="obs-prom" style="display:flex;flex-direction:column;align-items:center;gap:0.35rem">
+              <div class="box box--prom" id="node-prom" style="width:100%">
+                <div class="box__head">
+                  <span>Prometheus</span>
+                  <span class="box__port">:9090</span>
+                </div>
+                <div class="box__body">
+                  <div class="box__tags">
+                    <span class="tag">TSDB</span>
+                    <span class="tag">alert-rules.yml</span>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:0.72rem;color:var(--gold);font-weight:700;letter-spacing:0.05em">↓ PromQL ↓</div>
+            </div>
+
+            <div class="obs-graf">
+              <div class="box box--graf" id="node-graf">
+                <div class="box__head">
+                  <span>Grafana</span>
+                  <span class="box__port">:3000</span>
+                </div>
+                <div class="box__body">
+                  <div class="box__tags">
+                    <span class="tag">dashboards JSON</span>
+                    <span class="tag">PromQL panels</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="obs-embed" id="node-embed">
+              <div>
+                <strong>Embedded in NSE Portal</strong>
+                Models tab<br>
+                <code>/grafana/*</code> reverse proxy
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const saved = localStorage.getItem("arch-diag-theme");
+    if (saved) htmlEl.dataset.theme = saved;
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const next = htmlEl.dataset.theme === "dark" ? "light" : "dark";
+      htmlEl.dataset.theme = next;
+      localStorage.setItem("arch-diag-theme", next);
+    });
+
+    function center(el) {
+      const arch = document.getElementById("arch-diagram");
+      const r = el.getBoundingClientRect();
+      const a = arch.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top };
+    }
+
+    function drawWires() {
+      const svg = document.getElementById("arch-wires");
+      const arch = document.getElementById("arch-diagram");
+      const h = arch.offsetHeight;
+      const w = arch.offsetWidth;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = svg.querySelector("defs").outerHTML;
+
+      function line(x1, y1, x2, y2, cls, marker) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        el.setAttribute("x1", x1); el.setAttribute("y1", y1);
+        el.setAttribute("x2", x2); el.setAttribute("y2", y2);
+        el.setAttribute("class", cls);
+        if (marker) el.setAttribute("marker-end", `url(#${marker})`);
+        svg.appendChild(el);
+      }
+
+      const browser = center(document.getElementById("node-browser"));
+      const curl = center(document.getElementById("node-curl"));
+      const openai = center(document.getElementById("node-openai"));
+      const portal = center(document.getElementById("node-portal"));
+      const exporter = center(document.getElementById("node-exporter"));
+      const litellm = center(document.getElementById("node-litellm"));
+      const ollama = center(document.getElementById("node-ollama"));
+      const data = center(document.getElementById("node-data"));
+
+      const portalTop = document.getElementById("node-portal").getBoundingClientRect();
+      const archRect = arch.getBoundingClientRect();
+      const portalBottom = { x: portal.x, y: portalTop.bottom - archRect.top + 8 };
+
+      // Client → services
+      line(browser.x, browser.y + 28, portal.x, portalTop.top - archRect.top - 4, "wire--request", "arrow-req");
+      line(curl.x, curl.y + 28, exporter.x, document.getElementById("node-exporter").getBoundingClientRect().top - archRect.top - 4, "wire--request", "arrow-req");
+      line(openai.x, openai.y + 28, litellm.x, document.getElementById("node-litellm").getBoundingClientRect().top - archRect.top - 4, "wire--request", "arrow-req");
+
+      // Exporter + LiteLLM → Ollama
+      const ollamaTop = document.getElementById("node-ollama").getBoundingClientRect().top - archRect.top;
+      line(exporter.x, exporter.y + 50, ollama.x - 30, ollamaTop - 4, "wire--request", "arrow-req");
+      line(litellm.x, litellm.y + 50, ollama.x + 30, ollamaTop - 4, "wire--request", "arrow-req");
+
+      // Portal → Data layer
+      const dataTop = document.getElementById("node-data").getBoundingClientRect().top - archRect.top;
+      line(portal.x, portalBottom.y, portal.x, dataTop - 4, "wire--data", "arrow-data");
+
+      // Ollama → Data (callbacks up)
+      const dataBottom = document.getElementById("node-data").getBoundingClientRect().bottom - archRect.top;
+      line(ollama.x, ollama.y + 45, ollama.x, dataBottom + 20, "wire--data", "arrow-data");
+
+      // Grafana → Portal embed (purple)
+      const graf = center(document.getElementById("node-graf"));
+      const embed = center(document.getElementById("node-embed"));
+      line(graf.x + 60, graf.y, embed.x - 50, embed.y, "wire--embed", null);
+    }
+
+    drawWires();
+    window.addEventListener("resize", () => {
+      clearTimeout(window._wireTimer);
+      window._wireTimer = setTimeout(drawWires, 150);
+    });
+  </script>
+</body>
+</html>

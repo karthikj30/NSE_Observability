@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup: conda env, Grafana/Loki binaries, dashboard JSON.
+# One-time setup: conda env, Grafana binaries, dashboard JSON.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/stack.sh

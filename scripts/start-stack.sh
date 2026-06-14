@@ -46,9 +46,7 @@ start_grafana_server
 conda_python="$(get_conda_python)"
 export OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
 export LOG_DIR="${logs_dir}"
-# Prompts/logs are stored in PostgreSQL/SQLite via NSE portal.
-export USE_LOKI="${USE_LOKI:-false}"
-export LOKI_URL=""
+# Prompts/logs are stored in PostgreSQL/SQLite via NSE portal / LiteLLM callbacks.
 export LOG_PROMPT_TEXT="${LOG_PROMPT_TEXT:-true}"
 export NSE_PORTAL_URL="${NSE_PORTAL_URL:-http://127.0.0.1:3080}"
 export USE_SQLITE="${USE_SQLITE:-true}"

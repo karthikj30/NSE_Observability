@@ -1,0 +1,183 @@
+# LLM Monitoring POC — Podman Compose stack
+# Requires: Podman 4.1+ with `podman compose` (or podman-compose)
+#
+# Quick start:
+#   ./scripts/podman/build.sh
+#   ./scripts/podman/up.sh
+#   ./scripts/podman/pull-models.sh
+#
+name: llm-monitoring
+
+x-python-env: &python-env
+  DATABASE_URL: ${DATABASE_URL:-postgresql://llm:llm@postgres:5432/llm_monitoring}
+  USE_SQLITE: "false"
+  PYTHONPATH: /app
+  SIMULATE_GPU: ${SIMULATE_GPU:-false}
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: llm-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-llm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-llm}
+      POSTGRES_DB: ${POSTGRES_DB:-llm_monitoring}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro,Z
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-llm} -d ${POSTGRES_DB:-llm_monitoring}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    container_name: llm-ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "${OLLAMA_HOST_PORT:-11434}:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.12.0
+    container_name: llm-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.container.yml:/etc/prometheus/prometheus.yml:ro,Z
+      - ./prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro,Z
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_HOST_PORT:-9090}:9090"
+    depends_on:
+      exporter:
+        condition: service_started
+    restart: unless-stopped
+
+  grafana:
+    image: docker.io/grafana/grafana:11.4.0
+    container_name: llm-grafana
+    environment:
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_NAME: Main Org.
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_CONTENT_SECURITY_POLICY: "false"
+    volumes:
+      - ./grafana/custom.container.ini:/etc/grafana/grafana.ini:ro,Z
+      - ./grafana/provisioning/datasources/datasources.container.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro,Z
+      - ./grafana/provisioning/dashboards/dashboards.container.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro,Z
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro,Z
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_HOST_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_started
+    restart: unless-stopped
+
+  exporter:
+    image: ${LLM_MONITORING_IMAGE:-llm-monitoring-python:latest}
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: llm-exporter
+    command: ["python", "ollama-exporter/exporter.py"]
+    environment:
+      <<: *python-env
+      OLLAMA_BASE_URL: http://ollama:11434
+      NSE_PORTAL_URL: http://nse-portal:3080
+      LOG_DIR: /app/logs
+      LOG_PROMPT_TEXT: ${LOG_PROMPT_TEXT:-true}
+    volumes:
+      - ./logs:/app/logs:Z
+    ports:
+      - "${EXPORTER_HOST_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  nse-portal:
+    image: ${LLM_MONITORING_IMAGE:-llm-monitoring-python:latest}
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: llm-nse-portal
+    command: ["python", "nse-portal/server.py"]
+    environment:
+      <<: *python-env
+      GRAFANA_HOST: grafana
+      GRAFANA_PORT: "3000"
+      PROMETHEUS_HOST: prometheus
+      PROMETHEUS_PORT: "9090"
+      PROMETHEUS_URL: http://prometheus:9090
+      EXPORTER_URL: http://exporter:8000
+      NSE_PORTAL_PORT: "3080"
+      NSE_PUBLIC_HOST: localhost:${NSE_PORTAL_HOST_PORT:-3080}
+    ports:
+      - "${NSE_PORTAL_HOST_PORT:-3080}:3080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      grafana:
+        condition: service_started
+      prometheus:
+        condition: service_started
+    restart: unless-stopped
+
+  litellm:
+    image: ${LLM_MONITORING_IMAGE:-llm-monitoring-python:latest}
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: llm-litellm
+    working_dir: /app
+    command:
+      - litellm
+      - --config
+      - /app/litellm/config.container.yaml
+      - --port
+      - "4000"
+      - --host
+      - "0.0.0.0"
+    environment:
+      LLM_DB_URL: ${DATABASE_URL:-postgresql://llm:llm@postgres:5432/llm_monitoring}
+      USE_SQLITE: "false"
+      PYTHONPATH: /app:/app/litellm
+      SIMULATE_GPU: ${SIMULATE_GPU:-false}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-master-local}
+      LITELLM_CALLBACKS: db_usage_callback
+      NSE_PORTAL_URL: http://nse-portal:3080
+      LOG_PROMPT_TEXT: ${LOG_PROMPT_TEXT:-true}
+    ports:
+      - "${LITELLM_HOST_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  ollama-data:
+  prometheus-data:
+  grafana-data:

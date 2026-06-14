@@ -1,26 +1,14 @@
 {
   "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
-    ]
+    "list": []
   },
   "description": "Cross-model comparison with per-model summary rows.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 1,
+  "id": null,
   "links": [],
+  "liveNow": false,
   "panels": [
     {
       "datasource": {
@@ -29,27 +17,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -65,7 +39,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -73,15 +46,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -89,11 +61,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_requests_total{model=~\"$model\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Total Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Total Requests",
@@ -106,27 +78,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -142,7 +100,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -150,15 +107,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -166,11 +122,11 @@
             "uid": "prometheus"
           },
           "expr": "(((sum(llm_request_duration_seconds_sum{model=~\"$model\"}) / sum(llm_request_duration_seconds_count{model=~\"$model\"})) and sum(llm_request_duration_seconds_count{model=~\"$model\"}) > 0) * 1000) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Average Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Average Latency",
@@ -183,27 +139,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -219,7 +161,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -227,15 +168,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -243,11 +183,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.5, sum(llm_request_duration_seconds_bucket{model=~\"$model\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P50 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P50 Latency",
@@ -260,27 +200,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -296,7 +222,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -304,15 +229,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -320,11 +244,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.95, sum(llm_request_duration_seconds_bucket{model=~\"$model\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P95 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P95 Latency",
@@ -337,27 +261,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -373,7 +283,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -381,15 +290,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -397,11 +305,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.99, sum(llm_request_duration_seconds_bucket{model=~\"$model\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P99 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P99 Latency",
@@ -414,27 +322,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -450,7 +344,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -458,15 +351,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -474,11 +366,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_prompt_tokens_total{model=~\"$model\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Prompt Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Prompt Tokens",
@@ -491,27 +383,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -527,7 +405,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -535,15 +412,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -551,11 +427,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_completion_tokens_total{model=~\"$model\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Completion Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Completion Tokens",
@@ -568,27 +444,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -604,7 +466,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -612,15 +473,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -628,11 +488,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_total_tokens_total{model=~\"$model\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Total Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Total Tokens",
@@ -645,27 +505,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -681,7 +527,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -689,15 +534,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -705,11 +549,11 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.50, sum(llm_output_tokens_per_second_bucket{model=~\"$model\"}) by (le)) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Tokens Per Second",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Tokens Per Second",
@@ -722,27 +566,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -758,7 +588,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -766,15 +595,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -782,11 +610,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(rate(llm_requests_total{model=~\"$model\"}[1m])) * 60",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Requests Per Minute",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Requests Per Minute",
@@ -799,27 +627,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -835,7 +649,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -843,15 +656,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -859,11 +671,11 @@
             "uid": "prometheus"
           },
           "expr": "(sum(llm_requests_total{status=\"success\",model=~\"$model\"})) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Success Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Success Requests",
@@ -876,34 +688,35 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
           "mappings": [
             {
+              "type": "value",
               "options": {
                 "0": {
+                  "text": "\u2713 No Failed Requests",
                   "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
+                  "index": 0
                 }
-              },
-              "type": "value"
+              }
             },
             {
+              "type": "special",
               "options": {
                 "null": {
+                  "text": "\u2713 No Failed Requests",
                   "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
+                  "index": 0
                 }
-              },
-              "type": "special"
+              }
             }
           ],
-          "noValue": "—",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -916,8 +729,7 @@
                 "value": 1
               }
             ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": []
       },
@@ -933,7 +745,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -941,15 +752,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -957,11 +767,11 @@
             "uid": "prometheus"
           },
           "expr": "(sum(llm_requests_total{status=~'failure|error'}) * 0) + ((sum(llm_requests_total{status=\"failure\",model=~\"$model\"})) or vector(0))",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Failed Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Failed Requests",
@@ -974,13 +784,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -993,8 +803,7 @@
                 "value": 1
               }
             ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": []
       },
@@ -1010,7 +819,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1018,15 +826,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -1034,11 +841,11 @@
             "uid": "prometheus"
           },
           "expr": "ollama_up",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Ollama Health",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Ollama Health",
@@ -1051,27 +858,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -1087,7 +880,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1095,15 +887,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -1111,11 +902,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_requests_in_flight{model=~\"$model\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "In-Flight Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "In-Flight Requests",
@@ -1141,57 +932,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "reqps",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "reqps"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1204,7 +952,6 @@
       "id": 101,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1214,7 +961,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1236,57 +982,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "s",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1299,7 +1002,6 @@
       "id": 102,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1309,7 +1011,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1331,57 +1032,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "s",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1394,7 +1052,6 @@
       "id": 103,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1404,7 +1061,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1426,57 +1082,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1489,7 +1102,6 @@
       "id": 104,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1499,7 +1111,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1521,57 +1132,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1584,7 +1152,6 @@
       "id": 105,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1594,7 +1161,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1616,57 +1182,14 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 12,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "fillOpacity": 12
+          }
         },
         "overrides": []
       },
@@ -1679,7 +1202,6 @@
       "id": 106,
       "options": {
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -1689,7 +1211,6 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
           "datasource": {
@@ -1710,7 +1231,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 41
       },
       "id": 200,
       "panels": [],
@@ -1724,27 +1245,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -1752,7 +1259,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 50
+        "y": 42
       },
       "id": 301,
       "options": {
@@ -1760,7 +1267,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1768,15 +1274,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -1784,11 +1289,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_requests_total{model=\"tinyllama\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Total Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Total Requests",
@@ -1801,27 +1306,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -1829,7 +1320,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 50
+        "y": 42
       },
       "id": 302,
       "options": {
@@ -1837,7 +1328,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1845,15 +1335,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -1861,11 +1350,11 @@
             "uid": "prometheus"
           },
           "expr": "(((sum(llm_request_duration_seconds_sum{model=\"tinyllama\"}) / sum(llm_request_duration_seconds_count{model=\"tinyllama\"})) and sum(llm_request_duration_seconds_count{model=\"tinyllama\"}) > 0) * 1000) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Average Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Average Latency",
@@ -1878,27 +1367,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -1906,7 +1381,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 50
+        "y": 42
       },
       "id": 303,
       "options": {
@@ -1914,7 +1389,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1922,15 +1396,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -1938,11 +1411,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.5, sum(llm_request_duration_seconds_bucket{model=\"tinyllama\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P50 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P50 Latency",
@@ -1955,27 +1428,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -1983,7 +1442,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 50
+        "y": 42
       },
       "id": 304,
       "options": {
@@ -1991,7 +1450,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1999,15 +1457,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2015,11 +1472,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.95, sum(llm_request_duration_seconds_bucket{model=\"tinyllama\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P95 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P95 Latency",
@@ -2032,27 +1489,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "ms",
           "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2060,7 +1503,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 54
+        "y": 46
       },
       "id": 305,
       "options": {
@@ -2068,7 +1511,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2076,15 +1518,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2092,11 +1533,11 @@
             "uid": "prometheus"
           },
           "expr": "((histogram_quantile(0.99, sum(llm_request_duration_seconds_bucket{model=\"tinyllama\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "P99 Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "P99 Latency",
@@ -2109,27 +1550,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2137,7 +1564,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 54
+        "y": 46
       },
       "id": 306,
       "options": {
@@ -2145,7 +1572,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2153,15 +1579,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2169,11 +1594,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_prompt_tokens_total{model=\"tinyllama\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Prompt Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Prompt Tokens",
@@ -2186,27 +1611,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2214,7 +1625,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 54
+        "y": 46
       },
       "id": 307,
       "options": {
@@ -2222,7 +1633,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2230,15 +1640,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2246,11 +1655,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_completion_tokens_total{model=\"tinyllama\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Completion Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Completion Tokens",
@@ -2263,27 +1672,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2291,7 +1686,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 54
+        "y": 46
       },
       "id": 308,
       "options": {
@@ -2299,7 +1694,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2307,15 +1701,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2323,11 +1716,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_total_tokens_total{model=\"tinyllama\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Total Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Total Tokens",
@@ -2340,27 +1733,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2368,7 +1747,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 58
+        "y": 50
       },
       "id": 309,
       "options": {
@@ -2376,7 +1755,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2384,15 +1762,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2400,11 +1777,11 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.50, sum(llm_output_tokens_per_second_bucket{model=\"tinyllama\"}) by (le)) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Tokens Per Second",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Tokens Per Second",
@@ -2417,27 +1794,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2445,7 +1808,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 58
+        "y": 50
       },
       "id": 310,
       "options": {
@@ -2453,7 +1816,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2461,15 +1823,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2477,11 +1838,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(rate(llm_requests_total{model=\"tinyllama\"}[1m])) * 60",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Requests Per Minute",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Requests Per Minute",
@@ -2494,27 +1855,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2522,7 +1869,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 58
+        "y": 50
       },
       "id": 311,
       "options": {
@@ -2530,7 +1877,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2538,15 +1884,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2554,11 +1899,11 @@
             "uid": "prometheus"
           },
           "expr": "(sum(llm_requests_total{status=\"success\",model=\"tinyllama\"})) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Success Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Success Requests",
@@ -2571,34 +1916,35 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
           "mappings": [
             {
+              "type": "value",
               "options": {
                 "0": {
+                  "text": "\u2713 No Failed Requests",
                   "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
+                  "index": 0
                 }
-              },
-              "type": "value"
+              }
             },
             {
+              "type": "special",
               "options": {
                 "null": {
+                  "text": "\u2713 No Failed Requests",
                   "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
+                  "index": 0
                 }
-              },
-              "type": "special"
+              }
             }
           ],
-          "noValue": "—",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2611,8 +1957,7 @@
                 "value": 1
               }
             ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": []
       },
@@ -2620,7 +1965,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 58
+        "y": 50
       },
       "id": 312,
       "options": {
@@ -2628,7 +1973,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2636,15 +1980,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2652,11 +1995,11 @@
             "uid": "prometheus"
           },
           "expr": "(sum(llm_requests_total{status=~'failure|error'}) * 0) + ((sum(llm_requests_total{status=\"failure\",model=\"tinyllama\"})) or vector(0))",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Failed Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Failed Requests",
@@ -2669,13 +2012,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2688,8 +2031,7 @@
                 "value": 1
               }
             ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": []
       },
@@ -2697,7 +2039,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 62
+        "y": 54
       },
       "id": 313,
       "options": {
@@ -2705,7 +2047,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2713,15 +2054,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2729,14 +2069,75 @@
             "uid": "prometheus"
           },
           "expr": "ollama_up",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Ollama Health",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Ollama Health",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 54
+      },
+      "id": 314,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
+      },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(llm_requests_in_flight{model=\"tinyllama\"})",
+          "legendFormat": "In-Flight Requests",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "interval": ""
+        }
+      ],
+      "title": "In-Flight Requests",
       "type": "stat"
     },
     {
@@ -2745,7 +2146,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 66
+        "y": 54
       },
       "id": 201,
       "panels": [],
@@ -2759,27 +2160,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2787,7 +2174,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 67
+        "y": 55
       },
       "id": 321,
       "options": {
@@ -2795,7 +2182,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2803,15 +2189,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -2819,11 +2204,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_requests_total{model=\"phi3:mini\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Total Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Total Requests",
@@ -2836,27 +2221,13 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "\u2014",
           "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -2864,315 +2235,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 67
-      },
-      "id": 314,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(llm_requests_in_flight{model=\"tinyllama\"})",
-          "instant": true,
-          "interval": "",
-          "legendFormat": "In-Flight Requests",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "In-Flight Requests",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 67
-      },
-      "id": 323,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "((histogram_quantile(0.5, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
-          "legendFormat": "P50 Latency",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "P50 Latency",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 67
-      },
-      "id": 324,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "((histogram_quantile(0.95, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
-          "legendFormat": "P95 Latency",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "P95 Latency",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 71
-      },
-      "id": 325,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "((histogram_quantile(0.99, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
-          "instant": true,
-          "interval": "",
-          "legendFormat": "P99 Latency",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "P99 Latency",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 71
+        "y": 55
       },
       "id": 322,
       "options": {
@@ -3180,7 +2243,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3188,15 +2250,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -3204,11 +2265,11 @@
             "uid": "prometheus"
           },
           "expr": "(((sum(llm_request_duration_seconds_sum{model=\"phi3:mini\"}) / sum(llm_request_duration_seconds_count{model=\"phi3:mini\"})) and sum(llm_request_duration_seconds_count{model=\"phi3:mini\"}) > 0) * 1000) or vector(0)",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Average Latency",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Average Latency",
@@ -3221,27 +2282,13 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "\u2014",
           "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3249,15 +2296,14 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 71
+        "y": 55
       },
-      "id": 327,
+      "id": 323,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3265,30 +2311,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(llm_completion_tokens_total{model=\"phi3:mini\"})",
+          "expr": "((histogram_quantile(0.5, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
+          "legendFormat": "P50 Latency",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Completion Tokens",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Completion Tokens",
+      "title": "P50 Latency",
       "type": "stat"
     },
     {
@@ -3298,27 +2343,13 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "\u2014",
           "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3326,15 +2357,14 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 71
+        "y": 55
       },
-      "id": 328,
+      "id": 324,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3342,30 +2372,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(llm_total_tokens_total{model=\"phi3:mini\"})",
+          "expr": "((histogram_quantile(0.95, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
+          "legendFormat": "P95 Latency",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Total Tokens",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Total Tokens",
+      "title": "P95 Latency",
       "type": "stat"
     },
     {
@@ -3375,27 +2404,13 @@
       },
       "fieldConfig": {
         "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "\u2014",
           "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3403,15 +2418,14 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 75
+        "y": 59
       },
-      "id": 329,
+      "id": 325,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3419,30 +2433,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum(llm_output_tokens_per_second_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)",
+          "expr": "((histogram_quantile(0.99, sum(llm_request_duration_seconds_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)) * 1000)",
+          "legendFormat": "P99 Latency",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Tokens Per Second",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Tokens Per Second",
+      "title": "P99 Latency",
       "type": "stat"
     },
     {
@@ -3452,27 +2465,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3480,7 +2479,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 75
+        "y": 59
       },
       "id": 326,
       "options": {
@@ -3488,7 +2487,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3496,15 +2494,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -3512,11 +2509,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_prompt_tokens_total{model=\"phi3:mini\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Prompt Tokens",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Prompt Tokens",
@@ -3529,27 +2526,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3557,15 +2540,14 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 75
+        "y": 59
       },
-      "id": 331,
+      "id": 327,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3573,30 +2555,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(llm_requests_total{status=\"success\",model=\"phi3:mini\"})) or vector(0)",
+          "expr": "sum(llm_completion_tokens_total{model=\"phi3:mini\"})",
+          "legendFormat": "Completion Tokens",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Success Requests",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Success Requests",
+      "title": "Completion Tokens",
       "type": "stat"
     },
     {
@@ -3606,48 +2587,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
-                }
-              },
-              "type": "value"
-            },
-            {
-              "options": {
-                "null": {
-                  "color": "#2e9e5b",
-                  "index": 0,
-                  "text": "✓ No Failed Requests"
-                }
-              },
-              "type": "special"
-            }
-          ],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#2e9e5b",
-                "value": null
-              },
-              {
-                "color": "#e31e24",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3655,15 +2601,14 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 75
+        "y": 59
       },
-      "id": 332,
+      "id": 328,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3671,30 +2616,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(llm_requests_total{status=~'failure|error'}) * 0) + ((sum(llm_requests_total{status=\"failure\",model=\"phi3:mini\"})) or vector(0))",
+          "expr": "sum(llm_total_tokens_total{model=\"phi3:mini\"})",
+          "legendFormat": "Total Tokens",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Failed Requests",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Failed Requests",
+      "title": "Total Tokens",
       "type": "stat"
     },
     {
@@ -3704,27 +2648,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#2e9e5b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#e31e24",
-                "value": null
-              },
-              {
-                "color": "#2e9e5b",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3732,15 +2662,14 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 79
+        "y": 63
       },
-      "id": 333,
+      "id": 329,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3748,30 +2677,29 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "ollama_up",
+          "expr": "histogram_quantile(0.50, sum(llm_output_tokens_per_second_bucket{model=\"phi3:mini\"}) by (le)) or vector(0)",
+          "legendFormat": "Tokens Per Second",
+          "refId": "A",
           "instant": true,
-          "interval": "",
-          "legendFormat": "Ollama Health",
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
-      "title": "Ollama Health",
+      "title": "Tokens Per Second",
       "type": "stat"
     },
     {
@@ -3781,27 +2709,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3809,7 +2723,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 79
+        "y": 63
       },
       "id": 330,
       "options": {
@@ -3817,7 +2731,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3825,15 +2738,14 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
-        },
-        "textMode": "value",
-        "wideLayout": true
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -3841,11 +2753,11 @@
             "uid": "prometheus"
           },
           "expr": "sum(rate(llm_requests_total{model=\"phi3:mini\"}[1m])) * 60",
-          "instant": true,
-          "interval": "",
           "legendFormat": "Requests Per Minute",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "Requests Per Minute",
@@ -3858,27 +2770,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#3c348b",
-            "mode": "fixed"
-          },
+          "unit": "short",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "—",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
         },
         "overrides": []
       },
@@ -3886,15 +2784,14 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 79
+        "y": 63
       },
-      "id": 334,
+      "id": 331,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -3902,15 +2799,245 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true,
         "text": {
           "titleSize": 14,
           "valueSize": 28
+        }
+      },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(llm_requests_total{status=\"success\",model=\"phi3:mini\"})) or vector(0)",
+          "legendFormat": "Success Requests",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "interval": ""
+        }
+      ],
+      "title": "Success Requests",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "\u2713 No Failed Requests",
+                  "color": "#2e9e5b",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "null": {
+                  "text": "\u2713 No Failed Requests",
+                  "color": "#2e9e5b",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#2e9e5b",
+                "value": null
+              },
+              {
+                "color": "#e31e24",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 63
+      },
+      "id": 332,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
         "textMode": "value",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
       },
-      "pluginVersion": "11.4.0",
+      "pluginVersion": "11.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(llm_requests_total{status=~'failure|error'}) * 0) + ((sum(llm_requests_total{status=\"failure\",model=\"phi3:mini\"})) or vector(0))",
+          "legendFormat": "Failed Requests",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "interval": ""
+        }
+      ],
+      "title": "Failed Requests",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2e9e5b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e31e24",
+                "value": null
+              },
+              {
+                "color": "#2e9e5b",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 67
+      },
+      "id": 333,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
+      },
+      "pluginVersion": "11.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "ollama_up",
+          "legendFormat": "Ollama Health",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "interval": ""
+        }
+      ],
+      "title": "Ollama Health",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "\u2014",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3c348b"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 67
+      },
+      "id": 334,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
+      },
+      "pluginVersion": "11.0.0",
       "targets": [
         {
           "datasource": {
@@ -3918,20 +3045,20 @@
             "uid": "prometheus"
           },
           "expr": "sum(llm_requests_in_flight{model=\"phi3:mini\"})",
-          "instant": true,
-          "interval": "",
           "legendFormat": "In-Flight Requests",
+          "refId": "A",
+          "instant": true,
           "range": false,
-          "refId": "A"
+          "interval": ""
         }
       ],
       "title": "In-Flight Requests",
       "type": "stat"
     }
   ],
-  "preload": false,
   "refresh": "5s",
-  "schemaVersion": 40,
+  "schemaVersion": 39,
+  "style": "light",
   "tags": [
     "llm",
     "ollama",
@@ -3941,8 +3068,8 @@
   "templating": {
     "list": [
       {
-        "allValue": ".*",
         "current": {
+          "selected": true,
           "text": "All",
           "value": "$__all"
         },
@@ -3952,9 +3079,10 @@
         },
         "definition": "label_values(llm_requests_total, model)",
         "includeAll": true,
-        "label": "Model",
+        "allValue": ".*",
         "multi": true,
         "name": "model",
+        "label": "Model",
         "query": "label_values(llm_requests_total, model)",
         "refresh": 2,
         "type": "query"
@@ -3965,10 +3093,8 @@
     "from": "now-30m",
     "to": "now"
   },
-  "timepicker": {},
   "timezone": "browser",
-  "title": "LLM — All Models",
+  "title": "LLM \u2014 All Models",
   "uid": "llm-all-models",
-  "version": 6,
-  "weekStart": ""
+  "version": 2
 }

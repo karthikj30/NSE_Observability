@@ -781,7 +781,25 @@ Each row lists **outbound integrations** (click to open).
 
 ## Linux quick start (bash)
 
-### Prerequisites
+**Full guide:** [LINUX.md](LINUX.md) (Podman portable + native Conda).
+
+### Podman (recommended — no host Conda/Ollama/Postgres)
+
+```bash
+cd /path/to/llm-monitoring-poc
+chmod +x scripts/podman/*.sh
+
+./scripts/podman/build.sh
+./scripts/podman/up.sh
+./scripts/podman/pull-models.sh
+./scripts/podman/status.sh
+```
+
+Open **http://localhost:3080** (portal), **http://localhost:4000** (LiteLLM), **http://localhost:3000** (Grafana).
+
+**Another Linux machine (offline):** `./scripts/podman/export-images.sh` on source → copy tarball + repo → `./scripts/podman/import-images.sh` on target. See [LINUX.md](LINUX.md#a2-another-linux-machine-offline--no-host-dependencies).
+
+### Native Conda (local development)
 
 | Software | Purpose |
 |----------|---------|
@@ -790,42 +808,23 @@ Each row lists **outbound integrations** (click to open).
 | `curl`, `tar`, `unzip` | Downloads and health checks |
 
 ```bash
-# One-time: enable conda in bash
-conda init bash
-# Open a new terminal, then:
-conda --version
-ollama --version
-curl -s http://localhost:11434/api/tags   # Ollama must be running
-```
-
-### First-time setup
-
-```bash
 cd /path/to/llm-monitoring-poc
 chmod +x scripts/*.sh scripts/lib/stack.sh
 
-# Optional: clean broken env
-conda env remove -n llm-monitoring-poc -y
-
 ./scripts/setup.sh
-ollama pull tinyllama
-ollama pull phi3:mini
-```
+ollama pull tinyllama && ollama pull phi3:mini
 
-### Run the stack
-
-```bash
 ./scripts/start-stack.sh
+./scripts/start-litellm.sh    # separate terminal
 ./scripts/status.sh
-./scripts/generate-traffic.sh
 ```
-
-Open **http://localhost:3080** (portal) or **http://localhost:3000** (Grafana, `admin` / `admin`).
 
 ### Stop
 
 ```bash
-./scripts/stop-stack.sh
+./scripts/podman/down.sh      # Podman
+# or
+./scripts/stop-stack.sh       # native
 ```
 
 ### API keys and sample traffic
@@ -843,12 +842,14 @@ curl -X POST http://localhost:8000/generate \
 curl "http://localhost:8000/test?model=tinyllama&api_key=sk-tiny-A-1"
 ```
 
-### Optional LiteLLM
+### LiteLLM (included in Podman; native: start-litellm.sh)
 
 ```bash
+# Podman: already on :4000 after ./scripts/podman/up.sh
+# Native:
 ./scripts/start-litellm.sh
-# Client example:
-curl http://localhost:4000/v1/chat/completions \
+
+curl -s -X POST http://localhost:4000/chat/completions \
   -H "Authorization: Bearer sk-tiny-A-1" \
   -H "Content-Type: application/json" \
   -d '{"model":"tinyllama","messages":[{"role":"user","content":"Hi"}]}'
@@ -898,6 +899,11 @@ export LOG_PROMPT_TEXT=false
 | `./scripts/generate-bulk-traffic.sh 10` | `.\scripts\generate-bulk-traffic.ps1 -CountPerKey 10` |
 | `./scripts/seed-metrics.sh` | `.\scripts\seed-metrics.ps1` |
 | `./scripts/start-litellm.sh` | `.\scripts\start-litellm.ps1` |
+| `./scripts/podman/build.sh` | `.\scripts\podman\build.ps1` |
+| `./scripts/podman/up.sh` | `.\scripts\podman\up.ps1` |
+| `./scripts/podman/down.sh` | `.\scripts\podman\down.ps1` |
+| `./scripts/podman/status.sh` | `.\scripts\podman\status.ps1` |
+| `./scripts/podman/export-images.sh` | `.\scripts\podman\export-images.ps1` |
 | `./scripts/sync-grafana-dashboards.sh` | `.\scripts\sync-grafana-dashboards.ps1` |
 
 Shared library: `scripts/lib/stack.sh` (Linux/macOS) mirrors `scripts/lib/stack.ps1` (Windows).
@@ -923,13 +929,17 @@ Shared library: `scripts/lib/stack.sh` (Linux/macOS) mirrors `scripts/lib/stack.
 
 ## Further reading
 
+- [LINUX.md](LINUX.md) — **Linux Podman + native setup**  
 - [README.md](README.md) — overview and endpoints  
+- [PODMAN.md](PODMAN.md) — container deployment  
 - [SETUP.MD](SETUP.MD) — detailed Windows setup  
 - [TEST.md](TEST.md) — verification checklist  
 - [OBSERVABILITY_REVIEW.md](OBSERVABILITY_REVIEW.md) — production gaps  
 - **File graph:** [File integration graph (linked)](#file-integration-graph-linked) above
 
 ## Linux commands (quick reference)
+
+```bash
 cd /path/to/llm-monitoring-poc
 chmod +x scripts/*.sh scripts/lib/stack.sh
 
@@ -943,7 +953,7 @@ conda create -n llm-monitor python=3.11 -y
 conda activate llm-monitor
 pip install fastapi uvicorn prometheus-client requests psutil
 
-# run these everytime 
+# run these everytime
 ./scripts/start-stack.sh
 ./scripts/status.sh
 ./scripts/generate-traffic.sh
@@ -952,3 +962,4 @@ pip install fastapi uvicorn prometheus-client requests psutil
 
 # Optional LiteLLM on :4000
 ./scripts/start-litellm.sh
+```

@@ -1,0 +1,5 @@
+prometheus-client==0.23.1
+psycopg2-binary==2.9.10
+litellm[proxy]==1.57.4
+psutil==6.1.1
+nvidia-ml-py==12.560.30

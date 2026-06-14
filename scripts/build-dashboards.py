@@ -285,30 +285,6 @@ def build_stat_panels(model: str | None, regex: bool = False, start_y: int = 0) 
     ]
 
 
-def loki_panel(panel_id: int, model: str | None, y: int):
-    expr = '{job="ollama_exporter"} | json'
-    if model:
-        expr = f'{{job="ollama_exporter", model="{model}"}} | json'
-    return {
-        "datasource": {"type": "loki", "uid": "loki"},
-        "gridPos": {"h": 8, "w": 12, "x": 12, "y": y},
-        "id": panel_id,
-        "options": {
-            "dedupStrategy": "none",
-            "enableLogDetails": True,
-            "prettifyLogMessage": False,
-            "showCommonLabels": False,
-            "showLabels": False,
-            "showTime": True,
-            "sortOrder": "Descending",
-            "wrapLogMessage": True,
-        },
-        "targets": [{"datasource": {"type": "loki", "uid": "loki"}, "expr": expr, "refId": "A"}],
-        "title": "Recent Prompt Logs",
-        "type": "logs",
-    }
-
-
 def model_dashboard(model_cfg: dict) -> dict:
     model = model_cfg["id"]
     sel = model_label_selector(model)
@@ -325,7 +301,6 @@ def model_dashboard(model_cfg: dict) -> dict:
                 12,
             ),
             timeseries_panel(15, "Token Rate", f"sum(rate(llm_total_tokens_total{sel}[5m]))", "short", 0, 20),
-            loki_panel(16, model, 20),
         ]
     )
     return dashboard_shell(
@@ -399,13 +374,12 @@ def all_models_dashboard() -> dict:
                 12,
                 comparison_row_y + 17,
             ),
-            loki_panel(107, None, comparison_row_y + 25),
         ]
     )
 
     for model_cfg in MODELS:
         model = model_cfg["id"]
-        row_y = comparison_row_y + 33 + MODELS.index(model_cfg) * 13
+        row_y = comparison_row_y + 25 + MODELS.index(model_cfg) * 13
         panels.append(
             {
                 "collapsed": False,

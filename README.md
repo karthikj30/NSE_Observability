@@ -1,11 +1,17 @@
-# Local LLM Monitoring POC (Conda — No Docker)
+# Local LLM Monitoring POC
 
-Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **Loki**, and a custom **Python exporter** — all run via **Conda** and portable binaries (no Docker).
+Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **LiteLLM**, **PostgreSQL**, and a custom **Python exporter**.
 
-| Platform | Setup | Architecture |
-|----------|--------|----------------|
-| **Windows** | [SETUP.MD](SETUP.MD), `.\scripts\*.ps1` | [architecture.md](architecture.md) |
-| **Linux / macOS** | [architecture.md](architecture.md#linux-quick-start-bash), `./scripts/*.sh` | [architecture.md](architecture.md) |
+| Mode | Prerequisites | Start |
+|------|---------------|-------|
+| **Podman (recommended)** | [Podman](https://podman.io/) only | [LINUX.md](LINUX.md) / [PODMAN.md](PODMAN.md) |
+| **Conda + binaries (local dev)** | Conda, Ollama, portable binaries | [LINUX.md](LINUX.md) or [SETUP.MD](SETUP.MD) (Windows) |
+
+| Platform | Setup guide |
+|----------|-------------|
+| **Linux** | **[LINUX.md](LINUX.md)** — Podman (portable) or native Conda |
+| **Windows** | [SETUP.MD](SETUP.MD) or [PODMAN.md](PODMAN.md) |
+| **Architecture** | [architecture.md](architecture.md) |
 
 **Full setup guide:** see [SETUP.MD](SETUP.MD) for Windows step-by-step commands, troubleshooting, and notes from implementation.
 
@@ -13,17 +19,41 @@ Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **L
 
 ```text
 Client
-  -> Exporter :8000
-       -> Ollama :11434 (tinyllama, phi3:mini, ...)
-       -> Prometheus metrics
-       -> JSONL/CSV logs
-       -> Loki :3100
+  -> LiteLLM :4000 (API keys, usage logging)
+       -> Ollama :11434
+       -> PostgreSQL (request_logs, usage_events)
+  -> Exporter :8000 (metrics + direct generate)
+       -> Ollama :11434
+       -> Prometheus metrics + JSONL/CSV logs
 
 Prometheus :9090 -> Grafana :3000
-Loki :3100       -> Grafana (log panels)
+PostgreSQL     -> NSE portal :3080 (dashboards, API keys)
 ```
 
-## Prerequisites
+## Quick start (Linux — Podman, portable)
+
+No Conda, Ollama, or PostgreSQL on the host. Full steps: **[LINUX.md](LINUX.md)**.
+
+```bash
+cd llm-monitoring-poc
+chmod +x scripts/podman/*.sh
+./scripts/podman/build.sh
+./scripts/podman/up.sh
+./scripts/podman/pull-models.sh
+./scripts/podman/status.sh
+```
+
+## Quick start (Windows — Podman)
+
+```powershell
+.\scripts\podman\build.ps1
+.\scripts\podman\up.ps1
+.\scripts\podman\pull-models.ps1
+```
+
+See [PODMAN.md](PODMAN.md) for offline image transfer to another machine.
+
+## Prerequisites (Conda mode only)
 
 | Tool | Purpose |
 |------|---------|
@@ -60,17 +90,17 @@ conda env remove -n llm-monitoring-poc -y
 .\scripts\setup.ps1
 .\scripts\start-stack.ps1
 
-# One-time setup (conda env + Grafana/Loki download + dashboards)
+# One-time setup (conda env + Grafana download + dashboards)
 .\scripts\setup.ps1
 
 # Pull both monitored models
 ollama pull tinyllama
 ollama pull phi3:mini
 
-# Start everything: Prometheus, Loki, Grafana, exporter
+# Start everything: Prometheus, Grafana, exporter (+ LiteLLM via start-litellm.ps1)
 .\scripts\setup.ps1      # first time only
 .\scripts\start-stack.ps1
-.\scripts\status.ps1     # verifies Grafana, Prometheus, Loki, exporter, Ollama
+.\scripts\status.ps1     # verifies Grafana, Prometheus, exporter, Ollama
 #.\scripts\start-stack.ps1
 
 # Clean failed Grafana extract (if present)
@@ -148,7 +178,7 @@ curl -X POST http://localhost:8000/generate -H "X-API-Key: sk-tiny-A-1" -H "Cont
 
 Invoke-RestMethod "http://localhost:8000/test?model=tinyllama&api_key=sk-tiny-A-1"
 
-# Optional LiteLLM proxy on :4000
+# LiteLLM proxy on :4000 (logs usage to PostgreSQL)
 .\scripts\start-litellm.ps1
 ```
 
@@ -171,7 +201,7 @@ $env:USE_SQLITE = ""
 | NSE Prometheus metrics | http://localhost:3080/metrics |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
-| Loki | http://localhost:3100 |
+| LiteLLM | http://localhost:4000 |
 | Exporter | http://localhost:8000 |
 | Ollama | http://localhost:11434 |
 
@@ -208,19 +238,22 @@ llm-monitoring-poc/
     dashboard.js
     ops-dashboard.css
   ollama-exporter/
-    exporter.py             # Gateway, metrics, logs, Loki push, API-key attribution
+    exporter.py             # Gateway, metrics, logs, API-key attribution
     requirements.txt
   prometheus/
     prometheus.yml          # Scrape localhost:8000
     alert-rules.yml
-  loki/
-    loki-config.yml
   grafana/
     provisioning/           # Datasources + dashboard provider
     dashboards/             # Generated JSON dashboards
+  compose.yaml              # Podman Compose stack
+  Containerfile             # Python services image (exporter + portal)
+  LINUX.md                  # Linux: Podman (portable) + native Conda
+  PODMAN.md                 # Container quick start + offline image export
   scripts/
+    podman/                 # build, up, down, export-images, pull-models
     setup.ps1 / setup.sh    # Full one-time setup (Windows / Linux)
-    install-tools.ps1|.sh   # Download Prometheus, Grafana, Loki to .tools/
+    install-tools.ps1|.sh   # Download Prometheus, Grafana to .tools/
     start-stack.ps1|.sh     # Start all services
     stop-stack.ps1|.sh
     status.ps1|.sh
@@ -229,7 +262,7 @@ llm-monitoring-poc/
     build-dashboards.py
   architecture.md           # Diagrams, Prometheus/Grafana/LiteLLM roles, file graph
   logs/                     # Request history (gitignored)
-  .tools/                   # Grafana/Loki binaries (gitignored)
+  .tools/                   # Grafana binaries (gitignored)
   .data/                    # TSDB + Grafana data (gitignored)
 ```
 
@@ -260,6 +293,6 @@ Set `LOG_PROMPT_TEXT=false` before starting the exporter (in `scripts/start-stac
 
 ## Production note
 
-Replace this PoC exporter with metrics from **LiteLLM**, **vLLM**, or **TGI** on real servers. Keep Prometheus, Grafana, Loki, and GPU telemetry (DCGM) as the platform layer.
+Replace this PoC exporter with metrics from **LiteLLM**, **vLLM**, or **TGI** on real servers. Keep Prometheus, Grafana, PostgreSQL, and GPU telemetry (DCGM) as the platform layer.
 
 See `OBSERVABILITY_REVIEW.md` for gap analysis and production roadmap.

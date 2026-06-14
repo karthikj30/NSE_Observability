@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Monitoring POC — Architecture</title>
+  <link rel="icon" href="nse-portal/assets/nse-icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --page-bg: #0b0e14;
+      --surface: #161922;
+      --surface-2: #1c2030;
+      --border: #2a3042;
+      --text: #e8eaef;
+      --text-muted: #9aa3b5;
+      --accent: #2dd4bf;
+      --accent-purple: #6b4fd4;
+      --accent-orange: #f58220;
+      --header-h: 64px;
+      --nav-w: 280px;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --page-bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --border: #d8deea;
+      --text: #1a1f36;
+      --text-muted: #5c6478;
+      --accent: #3c348b;
+      --accent-purple: #3c348b;
+      --shadow: 0 4px 24px rgba(60, 52, 139, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .topbar__brand img { height: 32px; }
+
+    .topbar__actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+    .btn--primary {
+      background: linear-gradient(135deg, var(--accent-purple), #3d2f8a);
+      color: #fff;
+      border: none;
+    }
+
+  html[data-theme="light"] .btn--primary {
+      background: linear-gradient(135deg, #6b4fd4, #3c348b);
+    }
+
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--nav-w);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1rem 0.75rem 2rem;
+    }
+
+    .sidebar__title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 0.75rem 0.5rem;
+      margin: 0;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.45rem 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .nav-link:hover, .nav-link.is-active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-left-color: var(--accent-orange);
+    }
+
+    .nav-link--sub {
+      padding-left: 1.25rem;
+      font-size: 0.82rem;
+    }
+
+    .content {
+      margin-left: var(--nav-w);
+      flex: 1;
+      max-width: 1100px;
+      padding: 2rem 2.5rem 4rem;
+    }
+
+    .hero-section h1 {
+      font-size: 2.25rem;
+      margin: 0 0 1rem;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    html[data-theme="dark"] .hero-section h1 {
+      background: linear-gradient(135deg, #2dd4bf, #6b4fd4);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .doc-section {
+      margin-bottom: 3rem;
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      color: var(--accent);
+    }
+
+    html[data-theme="light"] h2 { color: var(--accent-purple); }
+
+    h3 {
+      font-size: 1.2rem;
+      margin: 1.75rem 0 0.75rem;
+      color: var(--text);
+    }
+
+    h4 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: var(--text-muted);
+    }
+
+    p { margin: 0.75rem 0; }
+    strong { color: var(--text); }
+
+    .link {
+      color: var(--accent-orange);
+      text-decoration: none;
+    }
+
+    html[data-theme="dark"] .link { color: #2dd4bf; }
+    .link:hover { text-decoration: underline; }
+
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    html[data-theme="light"] th { color: var(--accent-purple); }
+
+    td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:hover td { background: rgba(107, 79, 212, 0.06); }
+
+    .ascii-diagram, .code-block {
+      background: #0d1117;
+      color: #c9d1d9;
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      border: 1px solid var(--border);
+      margin: 1rem 0 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    html[data-theme="light"] .ascii-diagram,
+    html[data-theme="light"] .code-block {
+      background: #f6f8fa;
+      color: #24292f;
+    }
+
+    .arch-visual-embed {
+      margin: 1.25rem 0 1.75rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+
+    .arch-visual-embed__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .arch-visual-embed__open {
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .arch-visual-embed__frame {
+      display: block;
+      width: 100%;
+      height: 1180px;
+      border: none;
+      background: var(--page-bg);
+    }
+
+    .mermaid-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin: 1.25rem 0 1.75rem;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .mermaid { background: transparent !important; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    ul, ol {
+      margin: 0.75rem 0;
+      padding-left: 1.5rem;
+    }
+
+    li { margin: 0.35rem 0; }
+
+    .stack-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-orange));
+      color: #fff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-right: 0.35rem;
+    }
+
+    .presentation-mode .sidebar { display: none; }
+    .presentation-mode .content {
+      margin-left: 0;
+      max-width: 100%;
+      padding: 2rem 4rem;
+    }
+
+    .presentation-mode .doc-section {
+      min-height: calc(100vh - var(--header-h) - 4rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      page-break-after: always;
+    }
+
+    @media print {
+      .topbar, .sidebar, .topbar__actions { display: none !important; }
+      .content { margin: 0; max-width: 100%; padding: 1rem; }
+      .mermaid-wrap { break-inside: avoid; }
+      .doc-section { page-break-inside: avoid; }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .content { margin-left: 0; padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <img src="nse-portal/assets/nse-icon.svg" alt="" />
+      <span>LLM Monitoring POC — Architecture</span>
+    </div>
+    <div class="topbar__actions">
+      <button type="button" class="btn" id="theme-toggle" aria-label="Toggle theme">Light / Dark</button>
+      <button type="button" class="btn btn--primary" id="presentation-toggle">Presentation mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Table of contents">
+      <p class="sidebar__title">Contents</p>
+      <a href="#architecture-diagram" class="nav-link">Architecture diagram</a>
+<a href="#system-architecture-mermaid" class="nav-link nav-link--sub">System architecture (Mermaid)</a>
+<a href="#metrics-gpu-path-prometheus-grafana" class="nav-link nav-link--sub">Metrics &amp; GPU path (Prometheus → Grafana)</a>
+<a href="#litellm-request-path" class="nav-link nav-link--sub">LiteLLM request path</a>
+<a href="#exporter-request-path-direct-generate" class="nav-link nav-link--sub">Exporter request path (direct /generate)</a>
+<a href="#use-cases-in-this-project" class="nav-link">Use cases in this project</a>
+<a href="#prometheus" class="nav-link nav-link--sub">Prometheus</a>
+<a href="#grafana" class="nav-link nav-link--sub">Grafana</a>
+<a href="#litellm" class="nav-link nav-link--sub">LiteLLM</a>
+<a href="#component-map-ports" class="nav-link">Component map (ports)</a>
+<a href="#file-integration-graph-linked" class="nav-link">File integration graph (linked)</a>
+<a href="#master-linked-graph-all-layers" class="nav-link nav-link--sub">Master linked graph (all layers)</a>
+<a href="#layer-1-bootstrap-operations" class="nav-link nav-link--sub">Layer 1 — Bootstrap &amp; operations</a>
+<a href="#layer-2-python-import-graph" class="nav-link nav-link--sub">Layer 2 — Python import graph</a>
+<a href="#layer-3-frontend-portal-ui" class="nav-link nav-link--sub">Layer 3 — Frontend → portal UI</a>
+<a href="#layer-4-config-observability-stack" class="nav-link nav-link--sub">Layer 4 — Config &amp; observability stack</a>
+<a href="#runtime-http-graph-dashed-network" class="nav-link nav-link--sub">Runtime HTTP graph (dashed = network)</a>
+<a href="#complete-edge-registry-all-files" class="nav-link nav-link--sub">Complete edge registry (all files)</a>
+<a href="#data-flows" class="nav-link">Data flows</a>
+<a href="#metrics" class="nav-link nav-link--sub">Metrics</a>
+<a href="#logs" class="nav-link nav-link--sub">Logs</a>
+<a href="#usage-billing-style-data" class="nav-link nav-link--sub">Usage / billing-style data</a>
+<a href="#linux-quick-start-bash" class="nav-link">Linux quick start (bash)</a>
+<a href="#prerequisites" class="nav-link nav-link--sub">Prerequisites</a>
+<a href="#first-time-setup" class="nav-link nav-link--sub">First-time setup</a>
+<a href="#run-the-stack" class="nav-link nav-link--sub">Run the stack</a>
+<a href="#stop" class="nav-link nav-link--sub">Stop</a>
+<a href="#api-keys-and-sample-traffic" class="nav-link nav-link--sub">API keys and sample traffic</a>
+<a href="#optional-litellm" class="nav-link nav-link--sub">Optional LiteLLM</a>
+<a href="#postgresql-instead-of-sqlite" class="nav-link nav-link--sub">PostgreSQL instead of SQLite</a>
+<a href="#regenerate-dashboards" class="nav-link nav-link--sub">Regenerate dashboards</a>
+<a href="#privacy" class="nav-link nav-link--sub">Privacy</a>
+<a href="#linux-script-windows-script-map" class="nav-link">Linux script ↔ Windows script map</a>
+<a href="#runtime-directories-gitignored" class="nav-link">Runtime directories (gitignored)</a>
+<a href="#host-metrics-on-linux" class="nav-link">Host metrics on Linux</a>
+<a href="#further-reading" class="nav-link">Further reading</a>
+<a href="#linux-commands-quick-reference" class="nav-link">Linux commands (quick reference)</a>
+    </nav>
+
+    <main class="content">
+      <section id="llm-monitoring-poc-architecture" class="doc-section hero-section"><h1>LLM Monitoring POC — Architecture</h1>
+<p>This document describes how the observability stack fits together, the role of <strong>Prometheus</strong>, <strong>Grafana</strong>, and <strong>LiteLLM</strong> in this project, how source files connect, and how to run everything on <strong>Linux</strong>.</p>
+<p>Windows users continue to use <code>scripts/*.ps1</code>. Linux and macOS use the parallel <code>scripts/*.sh</code> entry points (same behavior, no Docker).</p>
+<p><strong>Stack decision:</strong> Metrics and GPU status flow through <strong>Prometheus → Grafana</strong>. Usage, logs, and prompts flow through <strong>LiteLLM callbacks + SQLite/PostgreSQL</strong> (Loki is not used in the current stack).</p>
+<hr class="divider" />
+</section><section id="architecture-diagram" class="doc-section"><h2>Architecture diagram</h2>
+<div class="arch-visual-embed">
+  <div class="arch-visual-embed__bar">
+    <span>Interactive system architecture — boxes, ports, and data flows</span>
+    <a href="architecture-diagram.html" target="_blank" rel="noopener" class="btn btn--primary arch-visual-embed__open">Open full screen</a>
+  </div>
+  <iframe
+    src="architecture-diagram.html"
+    title="LLM Monitoring POC architecture diagram"
+    class="arch-visual-embed__frame"
+    loading="lazy"
+  ></iframe>
+</div>
+<h3 id="system-architecture-mermaid">System architecture (Mermaid)</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  subgraph clients [Clients]
+    Browser[NSE Portal Browser]
+    Curl[curl / traffic scripts]
+    LiteLLMClient[OpenAI-compatible clients]
+  end
+
+  subgraph portal [NSE Portal :3080]
+    Server[server.py]
+    UI[index.html · dashboard.js · observability.js]
+    PortalAPI[&quot;/api/keys · /api/logs · /api/infra&quot;]
+    PortalMetrics[&quot;/metrics\nAPI-key + GPU + CPU + RAM&quot;]
+    GrafProxy[&quot;/grafana/* reverse proxy&quot;]
+    ObsPy[observability.py]
+  end
+
+  subgraph gateway [Inference gateways]
+    Exporter[&quot;Exporter :8000\nollama-exporter/exporter.py&quot;]
+    LiteLLM[&quot;LiteLLM :4000\nlitellm/config.yaml&quot;]
+    Callback[&quot;db_usage_callback.py&quot;]
+  end
+
+  subgraph inference [Inference engine]
+    Ollama[&quot;Ollama :11434\ntinyllama · phi3:mini&quot;]
+  end
+
+  subgraph storage [Persistence]
+    DB[(&quot;SQLite / PostgreSQL\nteams · api_keys · request_logs&quot;)]
+    Disk[&quot;logs/requests.jsonl · requests.csv&quot;]
+  end
+
+  subgraph observability [Observability]
+    Prom[&quot;Prometheus :9090\nscrape 5s · alert-rules.yml&quot;]
+    Infra[&quot;infra.py\nGPU · CPU · RAM sampler&quot;]
+    Grafana[&quot;Grafana :3000\nPromQL dashboards&quot;]
+  end
+
+  Browser --&gt; Server
+  Server --&gt; UI
+  Server --&gt; PortalAPI
+  Server --&gt; PortalMetrics
+  Server --&gt; GrafProxy
+  Server --&gt; ObsPy
+  Server --&gt; DB
+  Infra --&gt; PortalMetrics
+  GrafProxy --&gt; Grafana
+
+  Curl --&gt; Exporter
+  LiteLLMClient --&gt; LiteLLM
+  LiteLLM --&gt; Ollama
+  LiteLLM --&gt; Callback
+  Callback --&gt; DB
+  Callback --&gt; PortalMetrics
+  Callback --&gt;|POST /api/usage/record| Server
+
+  Exporter --&gt; Ollama
+  Exporter --&gt; Disk
+  Exporter --&gt;|POST /api/usage/record| Server
+  Exporter --&gt;|POST /api/logs/record| Server
+  Exporter --&gt;|/metrics| Prom
+
+  PortalMetrics --&gt; Prom
+  Prom --&gt;|PromQL| Grafana
+  Prom --&gt;|/api/v1/query| ObsPy</pre></div>
+<h3 id="metrics-gpu-path-prometheus-grafana">Metrics &amp; GPU path (Prometheus → Grafana)</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  subgraph sources [Metric sources]
+    E[&quot;Exporter :8000\nllm_requests_total\nllm_request_duration_seconds\nollama_up&quot;]
+    P3080[&quot;NSE Portal :3080\nllm_api_key_*_total\nhost_gpu_device_usage_percent\nhost_cpu_usage_percent&quot;]
+  end
+
+  subgraph prom [Prometheus :9090]
+    Scrape[&quot;scrape_configs\nollama_exporter · nse_portal&quot;]
+    TSDB[&quot;.data/prometheus TSDB&quot;]
+    Alerts[&quot;alert-rules.yml&quot;]
+  end
+
+  subgraph grafana [Grafana :3000]
+    AllModels[&quot;llm-all-models\nper-model latency · tokens&quot;]
+    ApiKeys[&quot;llm-api-keys\nper-key usage · GPU panel&quot;]
+    PerModel[&quot;llm-tinyllama · llm-phi3-mini&quot;]
+  end
+
+  E --&gt;|GET /metrics| Scrape
+  P3080 --&gt;|GET /metrics| Scrape
+  Scrape --&gt; TSDB
+  TSDB --&gt; Alerts
+  TSDB --&gt;|PromQL| AllModels
+  TSDB --&gt;|PromQL| ApiKeys
+  TSDB --&gt;|PromQL| PerModel</pre></div>
+<h3 id="litellm-request-path">LiteLLM request path</h3>
+<div class="mermaid-wrap"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant L as LiteLLM :4000
+  participant O as Ollama :11434
+  participant CB as db_usage_callback
+  participant DB as SQLite / PostgreSQL
+  participant N as NSE Portal :3080
+  participant P as Prometheus :9090
+  participant G as Grafana :3000
+
+  C-&gt;&gt;L: POST /v1/chat/completions (Bearer sk-tiny-A-1)
+  L-&gt;&gt;O: ollama/tinyllama generate
+  O--&gt;&gt;L: tokens + latency
+  L-&gt;&gt;CB: success_callback / failure_callback
+  CB-&gt;&gt;DB: record_usage + record_request_log
+  CB-&gt;&gt;N: observe_api_key_request → /metrics gauges
+  CB-&gt;&gt;N: POST /api/usage/record
+  P-&gt;&gt;N: scrape /metrics every 5s
+  G-&gt;&gt;P: PromQL (llm_api_key_*, host_gpu_*)
+  C-&gt;&gt;N: GET /api/keys (live dashboard)</pre></div>
+<h3 id="exporter-request-path-direct-generate">Exporter request path (direct /generate)</h3>
+<div class="mermaid-wrap"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant E as Exporter :8000
+  participant O as Ollama :11434
+  participant P as Prometheus :9090
+  participant N as NSE Portal :3080
+  participant G as Grafana :3000
+
+  C-&gt;&gt;E: POST /generate (+ optional X-API-Key)
+  E-&gt;&gt;O: POST /api/generate
+  O--&gt;&gt;E: tokens + latency
+  E-&gt;&gt;E: llm_* Prometheus counters on /metrics
+  E-&gt;&gt;N: POST /api/usage/record + /api/logs/record
+  E-&gt;&gt;E: append logs/requests.jsonl
+  P-&gt;&gt;E: scrape /metrics every 5s
+  P-&gt;&gt;N: scrape /metrics every 5s
+  G-&gt;&gt;P: PromQL queries
+  C-&gt;&gt;N: GET /api/keys, /grafana/* dashboards</pre></div>
+<hr class="divider" />
+</section><section id="use-cases-in-this-project" class="doc-section"><h2>Use cases in this project</h2>
+<h3 id="prometheus">Prometheus</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Use case</th><th>How this project uses it</th></tr></thead>
+<tbody>
+<tr><td><strong>Time-series metrics store</strong></td><td>Scrapes <code>localhost:8000</code> (exporter) and <code>localhost:3080/metrics</code> (NSE portal) every 5s per <code>prometheus/prometheus.yml</code>.</td></tr>
+<tr><td><strong>SLO / alerting</strong></td><td>Loads <code>prometheus/alert-rules.yml</code> — exporter down, Ollama down, high failure rate, high P95 latency, no recent success.</td></tr>
+<tr><td><strong>Dashboard query engine</strong></td><td>Grafana panels use PromQL (e.g. <code>sum(llm_requests_total)</code>, latency histograms, per-model breakdown).</td></tr>
+<tr><td><strong>Health after restart</strong></td><td><code>./scripts/seed-metrics.sh</code> or traffic scripts populate series so panels are not empty.</td></tr>
+</tbody></table></div>
+<p>Prometheus does <strong>not</strong> run inference; it only collects numeric samples the exporter and portal expose.</p>
+<h3 id="grafana">Grafana</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Use case</th><th>How this project uses it</th></tr></thead>
+<tbody>
+<tr><td><strong>LLM ops dashboards</strong></td><td>JSON under <code>grafana/dashboards/</code> (generated by <code>scripts/build-dashboards.py</code>, <code>scripts/build-api-dashboard.py</code>), provisioned via <code>grafana/provisioning/</code>.</td></tr>
+<tr><td><strong>Prometheus datasource</strong></td><td><code>grafana/provisioning/datasources/datasources.yml</code> — Prometheus only (<code>uid: prometheus</code>). All panels use PromQL.</td></tr>
+<tr><td><strong>Per-model and API-key views</strong></td><td>Dashboards: TinyLlama, Phi-3 Mini, All Models, API Keys &amp; Usage.</td></tr>
+<tr><td><strong>Embedded in NSE portal</strong></td><td><code>nse-portal/server.py</code> proxies <code>/grafana/*</code> so the Models tab embeds dashboards with shared theme.</td></tr>
+</tbody></table></div>
+<p>Grafana does <strong>not</strong> store business usage rows for API keys; that lives in PostgreSQL/SQLite via <code>monitoring/store.py</code>.</p>
+<h3 id="litellm">LiteLLM</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Use case</th><th>How this project uses it</th></tr></thead>
+<tbody>
+<tr><td><strong>OpenAI-compatible proxy</strong></td><td><code>litellm/config.yaml</code> maps virtual keys to <code>ollama/tinyllama</code> and <code>ollama/phi3:mini</code> on port <strong>4000</strong>.</td></tr>
+<tr><td><strong>Centralized API key routing</strong></td><td>Same seed keys as the NSE dashboard (Project A–D). Clients use <code>Authorization: Bearer &lt;key&gt;</code>.</td></tr>
+<tr><td><strong>Usage persistence</strong></td><td><code>litellm/db_usage_callback.py</code> writes token/latency/prompt events to DB via <code>monitoring.store.record_usage</code> and <code>record_request_log</code>.</td></tr>
+<tr><td><strong>Prometheus metrics bridge</strong></td><td>Callback calls <code>observe_api_key_request()</code> → portal <code>/metrics</code> → Prometheus scrape → Grafana API-key + GPU panels.</td></tr>
+<tr><td><strong>Production-shaped path</strong></td><td>Primary inference path alongside the PoC exporter; keeps Prometheus + Grafana as the metrics platform.</td></tr>
+</tbody></table></div>
+<p>Start LiteLLM separately: <code>./scripts/start-litellm.sh</code> (stack starts exporter + portal + Prometheus + Grafana via <code>./scripts/start-stack.sh</code>).</p>
+<hr class="divider" />
+</section><section id="component-map-ports" class="doc-section"><h2>Component map (ports)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Port</th><th>Service</th><th>Main files</th></tr></thead>
+<tbody>
+<tr><td>11434</td><td>Ollama</td><td>(external install)</td></tr>
+<tr><td>8000</td><td>Ollama exporter / gateway</td><td><code>ollama-exporter/exporter.py</code></td></tr>
+<tr><td>3080</td><td>NSE portal</td><td><code>nse-portal/server.py</code>, <code>dashboard.js</code>, <code>observability.js</code></td></tr>
+<tr><td>9090</td><td>Prometheus</td><td><code>prometheus/prometheus.yml</code>, <code>prometheus/alert-rules.yml</code></td></tr>
+<tr><td>3000</td><td>Grafana</td><td><code>grafana/custom.ini</code>, <code>grafana/provisioning/*</code>, <code>grafana/dashboards/*.json</code></td></tr>
+<tr><td>4000</td><td>LiteLLM</td><td><code>litellm/config.yaml</code>, <code>litellm/db_usage_callback.py</code></td></tr>
+<tr><td>5432</td><td>PostgreSQL (optional)</td><td><code>db/schema.sql</code>, <code>db/seed.sql</code></td></tr>
+</tbody></table></div>
+<hr class="divider" />
+</section><section id="file-integration-graph-linked" class="doc-section"><h2>File integration graph (linked)</h2>
+<p>Every project file below is linked. Arrows in diagrams use these <strong>edge types</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>solid arrow</td><td>imports, sources, or generates</td><td><code>server.py</code> → <code>store.py</code></td></tr>
+<tr><td>dashed arrow</td><td>HTTP / scrape / push at runtime</td><td>Prometheus → exporter <code>/metrics</code></td></tr>
+<tr><td>dotted arrow</td><td>static assets (CSS, JSON, SQL)</td><td><code>index.html</code> → <code>dashboard.js</code></td></tr>
+</tbody></table></div>
+<p><strong>Jump to a layer:</strong> <a href="#layer-1-bootstrap--operations" class="link">Bootstrap scripts</a> · <a href="#layer-2-python-import-graph" class="link">Python imports</a> · <a href="#layer-3-frontend--portal-ui" class="link">Frontend</a> · <a href="#layer-4-config--observability-stack" class="link">Config &amp; observability</a> · <a href="#complete-edge-registry-all-files" class="link">Full edge registry</a></p>
+<hr class="divider" />
+<h3 id="master-linked-graph-all-layers">Master linked graph (all layers)</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  subgraph L1 [Layer 1 — Bootstrap]
+    envYml[&quot;environment.yml&quot;]
+    stackLib[&quot;scripts/lib/stack.sh&quot;]
+    setupSh[&quot;scripts/setup.sh&quot;]
+    installSh[&quot;scripts/install-tools.sh&quot;]
+    startSh[&quot;scripts/start-stack.sh&quot;]
+    buildDash[&quot;scripts/build-dashboards.py&quot;]
+    buildApi[&quot;scripts/build-api-dashboard.py&quot;]
+    initDbSh[&quot;scripts/init-db.sh&quot;]
+    trafficSh[&quot;scripts/generate-traffic.sh&quot;]
+    brandSh[&quot;scripts/apply-grafana-branding.sh&quot;]
+  end
+
+  subgraph L2 [Layer 2 — Python]
+    exporter[&quot;ollama-exporter/exporter.py&quot;]
+    portal[&quot;nse-portal/server.py&quot;]
+    store[&quot;monitoring/store.py&quot;]
+    dbpy[&quot;monitoring/db.py&quot;]
+    metrics[&quot;monitoring/metrics.py&quot;]
+    infra[&quot;monitoring/infra.py&quot;]
+    obs[&quot;monitoring/observability.py&quot;]
+    intel[&quot;monitoring/intelligence.py&quot;]
+    callback[&quot;litellm/db_usage_callback.py&quot;]
+    litellmCfg[&quot;litellm/config.yaml&quot;]
+  end
+
+  subgraph L3 [Layer 3 — Portal UI]
+    indexHtml[&quot;nse-portal/index.html&quot;]
+    themeJs[&quot;nse-portal/theme.js&quot;]
+    dashJs[&quot;nse-portal/dashboard.js&quot;]
+    obsJs[&quot;nse-portal/observability.js&quot;]
+    appJs[&quot;nse-portal/app.js&quot;]
+  end
+
+  subgraph L4 [Layer 4 — Config &amp; data]
+    promYml[&quot;prometheus/prometheus.yml&quot;]
+    alerts[&quot;prometheus/alert-rules.yml&quot;]
+    grafIni[&quot;grafana/custom.ini&quot;]
+    grafDS[&quot;grafana/provisioning/datasources/datasources.yml&quot;]
+    grafProv[&quot;grafana/provisioning/dashboards/dashboards.yml&quot;]
+    grafJson[&quot;grafana/dashboards/*.json&quot;]
+    schema[&quot;db/schema.sql&quot;]
+    seed[&quot;db/seed.sql&quot;]
+    brandCss[&quot;grafana/branding/nse-custom.css&quot;]
+  end
+
+  envYml --&gt; setupSh
+  stackLib --&gt; setupSh
+  stackLib --&gt; startSh
+  setupSh --&gt; installSh
+  setupSh --&gt; buildDash
+  setupSh --&gt; buildApi
+  setupSh --&gt; initDbSh
+  setupSh --&gt; brandSh
+  startSh --&gt; promYml
+  startSh --&gt; grafIni
+  startSh --&gt; exporter
+  startSh --&gt; portal
+  buildDash --&gt; grafJson
+  buildApi --&gt; grafJson
+  initDbSh --&gt; store
+  brandSh --&gt; brandCss
+  brandSh --&gt; grafIni
+
+  exporter -.-&gt;|HTTP POST /api/usage/record| portal
+  exporter -.-&gt;|import validate_request| store
+  portal --&gt; store
+  portal --&gt; metrics
+  portal --&gt; infra
+  portal --&gt; obs
+  obs --&gt; intel
+  obs --&gt; store
+  obs --&gt; infra
+  store --&gt; dbpy
+  dbpy --&gt; schema
+  dbpy --&gt; seed
+  metrics --&gt; store
+  metrics --&gt; infra
+  callback --&gt; store
+  callback --&gt; metrics
+  litellmCfg --&gt; callback
+
+  indexHtml --&gt; themeJs
+  indexHtml --&gt; dashJs
+  indexHtml --&gt; obsJs
+  indexHtml --&gt; appJs
+  dashJs -.-&gt;|fetch /api/*| portal
+  obsJs -.-&gt;|fetch /api/*| portal
+  appJs -.-&gt;|fetch /api/*| portal
+  themeJs -.-&gt;|fetch /api/grafana/health| portal
+  portal -.-&gt;|proxy /grafana/*| grafIni
+  portal -.-&gt;|fetch :8000 /requests| exporter
+
+  promYml -.-&gt;|scrape :8000| exporter
+  promYml -.-&gt;|scrape :3080/metrics| portal
+  alerts --&gt; promYml
+  grafDS -.-&gt; promYml
+  grafProv --&gt; grafJson
+  grafJson -.-&gt;|PromQL uid=prometheus| promYml
+  callback -.-&gt;|POST /api/usage/record| portal
+  trafficSh -.-&gt;|POST /generate| exporter
+
+  click envYml &quot;environment.yml&quot;
+  click stackLib &quot;scripts/lib/stack.sh&quot;
+  click setupSh &quot;scripts/setup.sh&quot;
+  click startSh &quot;scripts/start-stack.sh&quot;
+  click exporter &quot;ollama-exporter/exporter.py&quot;
+  click portal &quot;nse-portal/server.py&quot;
+  click store &quot;monitoring/store.py&quot;
+  click promYml &quot;prometheus/prometheus.yml&quot;
+  click grafJson &quot;grafana/dashboards/llm-all-models.json&quot;</pre></div>
+<hr class="divider" />
+<h3 id="layer-1-bootstrap-operations">Layer 1 — Bootstrap &amp; operations</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TD
+  env[&quot;environment.yml&quot;]
+  slib[&quot;scripts/lib/stack.sh&quot;]
+  slibWin[&quot;scripts/lib/stack.ps1&quot;]
+
+  setup[&quot;scripts/setup.sh&quot;]
+  install[&quot;scripts/install-tools.sh&quot;]
+  brand[&quot;scripts/apply-grafana-branding.sh&quot;]
+  b1[&quot;scripts/build-dashboards.py&quot;]
+  b2[&quot;scripts/build-api-dashboard.py&quot;]
+  idb[&quot;scripts/init-db.sh&quot;]
+  start[&quot;scripts/start-stack.sh&quot;]
+  stop[&quot;scripts/stop-stack.sh&quot;]
+  stat[&quot;scripts/status.sh&quot;]
+  seed[&quot;scripts/seed-metrics.sh&quot;]
+  gen[&quot;scripts/generate-traffic.sh&quot;]
+  genP[&quot;scripts/generate-project-traffic.sh&quot;]
+  genB[&quot;scripts/generate-bulk-traffic.sh&quot;]
+  lit[&quot;scripts/start-litellm.sh&quot;]
+  sync[&quot;scripts/sync-grafana-dashboards.sh&quot;]
+
+  env --&gt;|conda env create| setup
+  slib --&gt; setup
+  slib --&gt; start
+  slib --&gt; stop
+  slib --&gt; stat
+  setup --&gt; install
+  setup --&gt; brand
+  setup --&gt; b1
+  setup --&gt; b2
+  setup --&gt; idb
+  start --&gt;|if missing| install
+  start --&gt;|sync + brand| brand
+  seed --&gt; gen
+  genP --&gt; gen
+  lit --&gt; idb
+  sync --&gt; b1
+  sync --&gt; b2
+
+  install --&gt; tools[&quot;.tools/prometheus grafana&quot;]
+  start --&gt; tools
+  start --&gt; pids[&quot;.run/*.pid&quot;]
+  start --&gt; data[&quot;.data/prometheus grafana&quot;]
+
+  click env &quot;environment.yml&quot;
+  click slib &quot;scripts/lib/stack.sh&quot;
+  click setup &quot;scripts/setup.sh&quot;
+  click start &quot;scripts/start-stack.sh&quot;
+  click b1 &quot;scripts/build-dashboards.py&quot;</pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Script</th><th>Starts / calls</th><th>Key outputs</th></tr></thead>
+<tbody>
+<tr><td><a href="scripts/setup.sh" class="link">scripts/setup.sh</a></td><td><a href="scripts/install-tools.sh" class="link">install-tools.sh</a>, <a href="scripts/build-dashboards.py" class="link">build-dashboards.py</a>, <a href="scripts/build-api-dashboard.py" class="link">build-api-dashboard.py</a>, <a href="scripts/init-db.sh" class="link">init-db.sh</a>, <a href="scripts/apply-grafana-branding.sh" class="link">apply-grafana-branding.sh</a></td><td><code>.tools/</code>, dashboard JSON, DB</td></tr>
+<tr><td><a href="scripts/start-stack.sh" class="link">scripts/start-stack.sh</a></td><td>Prometheus, Grafana, <a href="ollama-exporter/exporter.py" class="link">exporter.py</a>, <a href="nse-portal/server.py" class="link">server.py</a></td><td><code>.run/*.pid</code>, running stack</td></tr>
+<tr><td><a href="scripts/lib/stack.sh" class="link">scripts/lib/stack.sh</a></td><td>Shared by all <code>*.sh</code>; writes <a href="grafana/provisioning/dashboards/dashboards.yml" class="link">dashboards.yml</a> path</td><td>—</td></tr>
+</tbody></table></div>
+<hr class="divider" />
+<h3 id="layer-2-python-import-graph">Layer 2 — Python import graph</h3>
+<p>Solid arrows = <code>import</code> / <code>from … import</code> at load or call time.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart BT
+  dbpy[&quot;monitoring/db.py&quot;]
+  infra[&quot;monitoring/infra.py&quot;]
+  intel[&quot;monitoring/intelligence.py&quot;]
+  store[&quot;monitoring/store.py&quot;]
+  metrics[&quot;monitoring/metrics.py&quot;]
+  obs[&quot;monitoring/observability.py&quot;]
+  portal[&quot;nse-portal/server.py&quot;]
+  exporter[&quot;ollama-exporter/exporter.py&quot;]
+  callback[&quot;litellm/db_usage_callback.py&quot;]
+
+  dbpy --&gt;|reads| schema[&quot;db/schema.sql&quot;]
+  dbpy --&gt;|reads| seed[&quot;db/seed.sql&quot;]
+  store --&gt; dbpy
+  store --&gt; infra
+  metrics --&gt; infra
+  metrics --&gt; store
+  obs --&gt; infra
+  obs --&gt; intel
+  obs --&gt; store
+  portal --&gt; store
+  portal --&gt; metrics
+  portal --&gt; infra
+  portal --&gt; obs
+  exporter --&gt;|lazy import validate_request| store
+  callback --&gt; store
+  callback --&gt; metrics
+
+  click store &quot;monitoring/store.py&quot;
+  click portal &quot;nse-portal/server.py&quot;
+  click exporter &quot;ollama-exporter/exporter.py&quot;</pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Imports from</th><th>Exposed to</th></tr></thead>
+<tbody>
+<tr><td><a href="monitoring/db.py" class="link">monitoring/db.py</a></td><td>— (reads <a href="db/schema.sql" class="link">schema.sql</a>, <a href="db/seed.sql" class="link">seed.sql</a>)</td><td><a href="monitoring/store.py" class="link">store.py</a></td></tr>
+<tr><td><a href="monitoring/store.py" class="link">monitoring/store.py</a></td><td><code>db</code>, <code>infra</code></td><td><a href="nse-portal/server.py" class="link">server.py</a>, <a href="ollama-exporter/exporter.py" class="link">exporter.py</a>, <a href="litellm/db_usage_callback.py" class="link">db_usage_callback.py</a></td></tr>
+<tr><td><a href="monitoring/metrics.py" class="link">monitoring/metrics.py</a></td><td><code>infra</code>, <code>store</code></td><td><a href="nse-portal/server.py" class="link">server.py</a>, <a href="litellm/db_usage_callback.py" class="link">db_usage_callback.py</a></td></tr>
+<tr><td><a href="monitoring/observability.py" class="link">monitoring/observability.py</a></td><td><code>infra</code>, <code>intelligence</code>, <code>store</code></td><td><a href="nse-portal/server.py" class="link">server.py</a></td></tr>
+<tr><td><a href="monitoring/intelligence.py" class="link">monitoring/intelligence.py</a></td><td>—</td><td><a href="monitoring/observability.py" class="link">observability.py</a></td></tr>
+<tr><td><a href="monitoring/infra.py" class="link">monitoring/infra.py</a></td><td><code>psutil</code>, <code>nvidia-smi</code> (optional)</td><td><code>store</code>, <code>metrics</code>, <code>observability</code>, <a href="nse-portal/server.py" class="link">server.py</a></td></tr>
+</tbody></table></div>
+<hr class="divider" />
+<h3 id="layer-3-frontend-portal-ui">Layer 3 — Frontend → portal UI</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  idx[&quot;nse-portal/index.html&quot;]
+  tv[&quot;theme-vars.css&quot;]
+  st[&quot;styles.css&quot;]
+  ops[&quot;ops-dashboard.css&quot;]
+  ent[&quot;enterprise.css&quot;]
+  th[&quot;theme.js&quot;]
+  app[&quot;app.js&quot;]
+  obsj[&quot;observability.js&quot;]
+  dash[&quot;dashboard.js&quot;]
+  srv[&quot;nse-portal/server.py&quot;]
+  assets[&quot;nse-portal/assets/*.svg&quot;]
+
+  idx --&gt; tv
+  idx --&gt; st
+  idx --&gt; ops
+  idx --&gt; ent
+  idx --&gt; th
+  idx --&gt; app
+  idx --&gt; obsj
+  idx --&gt; dash
+  idx --&gt; assets
+  srv --&gt;|serves static| idx
+
+  dash -.-&gt;|GET /api/keys| srv
+  dash -.-&gt;|GET /api/infra| srv
+  dash -.-&gt;|POST /api/keys/...| srv
+  obsj -.-&gt;|GET /api/observability/*| srv
+  obsj -.-&gt;|GET /api/logs| srv
+  app -.-&gt;|GET /api/usage/*| srv
+  th -.-&gt;|GET /api/grafana/health| srv
+  idx -.-&gt;|iframe src /grafana/d/...| srv
+
+  click idx &quot;nse-portal/index.html&quot;
+  click dash &quot;nse-portal/dashboard.js&quot;
+  click srv &quot;nse-portal/server.py&quot;</pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>UI file</th><th>Calls (HTTP)</th><th>Backend handler</th></tr></thead>
+<tbody>
+<tr><td><a href="nse-portal/dashboard.js" class="link">dashboard.js</a></td><td><code>/api/keys</code>, <code>/api/infra</code>, <code>/api/keys/{id}/*</code></td><td><a href="nse-portal/server.py" class="link">server.py</a> <code>do_GET</code> / <code>do_POST</code> / <code>do_DELETE</code></td></tr>
+<tr><td><a href="nse-portal/observability.js" class="link">observability.js</a></td><td><code>/api/observability/executive</code>, <code>/api/observability/intelligence</code>, <code>/api/logs</code></td><td><code>build_executive_overview</code>, <code>build_intelligence_payload</code> in <a href="monitoring/observability.py" class="link">observability.py</a></td></tr>
+<tr><td><a href="nse-portal/app.js" class="link">app.js</a></td><td><code>/api/usage/recent</code>, <code>/api/usage/aggregate</code></td><td><a href="monitoring/store.py" class="link">store.py</a> aggregates</td></tr>
+<tr><td><a href="nse-portal/theme.js" class="link">theme.js</a></td><td><code>/api/grafana/health</code></td><td>Proxies Grafana <code>:3000</code></td></tr>
+</tbody></table></div>
+<hr class="divider" />
+<h3 id="layer-4-config-observability-stack">Layer 4 — Config &amp; observability stack</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  subgraph prom [Prometheus]
+    py[&quot;prometheus/prometheus.yml&quot;]
+    ar[&quot;prometheus/alert-rules.yml&quot;]
+  end
+
+  subgraph graf [Grafana]
+    ci[&quot;grafana/custom.ini&quot;]
+    ds[&quot;grafana/provisioning/datasources/datasources.yml&quot;]
+    dp[&quot;grafana/provisioning/dashboards/dashboards.yml&quot;]
+    dj[&quot;grafana/dashboards/llm-all-models.json&quot;]
+    dj2[&quot;grafana/dashboards/llm-api-keys.json&quot;]
+    dj3[&quot;grafana/dashboards/llm-tinyllama.json&quot;]
+    dj4[&quot;grafana/dashboards/llm-phi3-mini.json&quot;]
+    bc[&quot;grafana/branding/nse-custom.css&quot;]
+  end
+
+  exp[&quot;ollama-exporter/exporter.py&quot;]
+  prt[&quot;nse-portal/server.py&quot;]
+  cb[&quot;litellm/db_usage_callback.py&quot;]
+  infraPy[&quot;monitoring/infra.py&quot;]
+
+  ar --&gt;|rule_files| py
+  py --&gt;|scrape :8000| exp
+  py --&gt;|scrape :3080/metrics| prt
+  ds --&gt;|url :9090| py
+  dp --&gt;|options.path| dj
+  dp --&gt; dj2
+  dp --&gt; dj3
+  dp --&gt; dj4
+  b1[&quot;scripts/build-dashboards.py&quot;] --&gt; dj
+  b1 --&gt; dj3
+  b1 --&gt; dj4
+  b2[&quot;scripts/build-api-dashboard.py&quot;] --&gt; dj2
+  dj --&gt;|uid prometheus| py
+  dj2 --&gt;|host_gpu_* metrics| prt
+  cb --&gt;|observe_api_key_request| prt
+  infraPy --&gt;|GPU CPU RAM gauges| prt
+  ci --&gt;|GF_PATHS_*| dp
+  brand[&quot;scripts/apply-grafana-branding.sh&quot;] --&gt; bc
+
+  click py &quot;prometheus/prometheus.yml&quot;
+  click ds &quot;grafana/provisioning/datasources/datasources.yml&quot;
+  click dj &quot;grafana/dashboards/llm-all-models.json&quot;</pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Config file</th><th>Wired by</th><th>Runtime consumer</th></tr></thead>
+<tbody>
+<tr><td><a href="prometheus/prometheus.yml" class="link">prometheus/prometheus.yml</a></td><td><a href="scripts/start-stack.sh" class="link">start-stack.sh</a></td><td>Scrapes <a href="ollama-exporter/exporter.py" class="link">exporter.py</a>, <a href="nse-portal/server.py" class="link">server.py</a> <code>/metrics</code></td></tr>
+<tr><td><a href="prometheus/alert-rules.yml" class="link">prometheus/alert-rules.yml</a></td><td>referenced in <code>prometheus.yml</code></td><td>PromQL on <code>llm_*</code> metrics</td></tr>
+<tr><td><a href="grafana/provisioning/datasources/datasources.yml" class="link">grafana/provisioning/datasources/datasources.yml</a></td><td>Grafana startup</td><td>UID <code>prometheus</code> — all panels use PromQL</td></tr>
+<tr><td><a href="grafana/provisioning/dashboards/dashboards.yml" class="link">grafana/provisioning/dashboards/dashboards.yml</a></td><td><a href="scripts/lib/stack.sh" class="link">stack.sh</a> <code>sync_grafana_dashboards</code></td><td>Loads all <code>grafana/dashboards/*.json</code></td></tr>
+<tr><td><a href="grafana/custom.ini" class="link">grafana/custom.ini</a></td><td><code>GF_PATHS_CONFIG</code> in <a href="scripts/lib/stack.sh" class="link">stack.sh</a></td><td>Anonymous embed; home dashboard <code>llm-all-models</code></td></tr>
+<tr><td><a href="litellm/config.yaml" class="link">litellm/config.yaml</a></td><td><a href="scripts/start-litellm.sh" class="link">start-litellm.sh</a></td><td>Routes keys → Ollama; callbacks → <a href="litellm/db_usage_callback.py" class="link">db_usage_callback.py</a></td></tr>
+</tbody></table></div>
+<hr class="divider" />
+<h3 id="runtime-http-graph-dashed-network">Runtime HTTP graph (dashed = network)</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  client((Client))
+  exp[&quot;exporter :8000&quot;]
+  ollama[&quot;Ollama :11434&quot;]
+  portal[&quot;portal :3080&quot;]
+  prom[&quot;Prometheus :9090&quot;]
+  graf[&quot;Grafana :3000&quot;]
+  lit[&quot;LiteLLM :4000&quot;]
+  cb[&quot;db_usage_callback&quot;]
+  db[(&quot;SQLite / PostgreSQL&quot;)]
+
+  client --&gt;|POST /generate| exp
+  client --&gt;|Bearer key| lit
+  lit --&gt; ollama
+  lit --&gt; cb
+  cb --&gt;|record_usage| db
+  cb --&gt;|observe_api_key_request| portal
+  exp --&gt; ollama
+  exp --&gt;|POST /api/usage/record| portal
+  exp --&gt;|POST /api/logs/record| portal
+  exp --&gt;|validate_request| db
+  portal --&gt; db
+  prom --&gt;|scrape /metrics| exp
+  prom --&gt;|scrape /metrics| portal
+  graf --&gt;|PromQL| prom
+  client --&gt;|GET /api/*| portal
+  portal --&gt;|proxy /grafana| graf
+  obs[&quot;observability.py&quot;] --&gt;|GET /requests| exp
+  obs --&gt;|query API| prom</pre></div>
+<hr class="divider" />
+<h3 id="complete-edge-registry-all-files">Complete edge registry (all files)</h3>
+<p>Each row lists <strong>outbound integrations</strong> (click to open).</p>
+<h4 id="root-environment">Root &amp; environment</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="environment.yml" class="link">environment.yml</a></td><td>Consumed by <a href="scripts/setup.sh" class="link">setup.sh</a> → conda env for all Python services</td></tr>
+<tr><td><a href="README.md" class="link">README.md</a></td><td>Documents scripts and <a href="architecture.md" class="link">architecture.md</a></td></tr>
+</tbody></table></div>
+<h4 id="db"><code>db/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="db/schema.sql" class="link">db/schema.sql</a></td><td>Loaded by <a href="monitoring/db.py" class="link">monitoring/db.py</a> <code>init_schema()</code> (PostgreSQL)</td></tr>
+<tr><td><a href="db/seed.sql" class="link">db/seed.sql</a></td><td>Seeds teams, projects, API keys → read by <a href="monitoring/store.py" class="link">store.py</a> / portal Users tab</td></tr>
+</tbody></table></div>
+<h4 id="monitoring"><code>monitoring/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="monitoring/__init__.py" class="link">monitoring/__init__.py</a></td><td>Package marker for imports from exporter, portal, LiteLLM</td></tr>
+<tr><td><a href="monitoring/db.py" class="link">monitoring/db.py</a></td><td>← <a href="db/schema.sql" class="link">schema.sql</a>, <a href="db/seed.sql" class="link">seed.sql</a>; → <a href="monitoring/store.py" class="link">store.py</a></td></tr>
+<tr><td><a href="monitoring/store.py" class="link">monitoring/store.py</a></td><td>← <code>db</code>, <a href="monitoring/infra.py" class="link">infra.py</a>; → <a href="nse-portal/server.py" class="link">server.py</a>, <a href="ollama-exporter/exporter.py" class="link">exporter.py</a>, <a href="litellm/db_usage_callback.py" class="link">db_usage_callback.py</a></td></tr>
+<tr><td><a href="monitoring/metrics.py" class="link">monitoring/metrics.py</a></td><td>Prometheus gauges on portal <code>/metrics</code>; ← <a href="monitoring/store.py" class="link">store.py</a>, <a href="monitoring/infra.py" class="link">infra.py</a></td></tr>
+<tr><td><a href="monitoring/infra.py" class="link">monitoring/infra.py</a></td><td>Host CPU/GPU/RAM → portal <code>/api/infra</code> and metrics</td></tr>
+<tr><td><a href="monitoring/intelligence.py" class="link">monitoring/intelligence.py</a></td><td>Anomaly/failure helpers → <a href="monitoring/observability.py" class="link">observability.py</a></td></tr>
+<tr><td><a href="monitoring/observability.py" class="link">monitoring/observability.py</a></td><td>HTTP to exporter <code>:8000</code>, Prometheus <code>:9090</code>; → portal <code>/api/observability/*</code></td></tr>
+</tbody></table></div>
+<h4 id="ollama-exporter"><code>ollama-exporter/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="ollama-exporter/exporter.py" class="link">ollama-exporter/exporter.py</a></td><td>→ Ollama; → <a href="nse-portal/server.py" class="link">portal</a> <code>/api/usage/record</code> + <code>/api/logs/record</code>; → <a href="monitoring/store.py" class="link">store.validate_request</a>; <code>/metrics</code> ← <a href="prometheus/prometheus.yml" class="link">prometheus.yml</a>; logs → <code>logs/requests.jsonl</code></td></tr>
+<tr><td><a href="ollama-exporter/requirements.txt" class="link">ollama-exporter/requirements.txt</a></td><td>Overlaps <a href="environment.yml" class="link">environment.yml</a> (<code>prometheus-client</code>)</td></tr>
+</tbody></table></div>
+<h4 id="nse-portal"><code>nse-portal/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="nse-portal/server.py" class="link">nse-portal/server.py</a></td><td>Serves UI; proxies <a href="grafana/custom.ini" class="link">Grafana</a>; imports full <code>monitoring</code> stack</td></tr>
+<tr><td><a href="nse-portal/index.html" class="link">nse-portal/index.html</a></td><td>→ CSS (<a href="nse-portal/theme-vars.css" class="link">theme-vars.css</a>, <a href="nse-portal/styles.css" class="link">styles.css</a>, …); → JS below</td></tr>
+<tr><td><a href="nse-portal/theme.js" class="link">nse-portal/theme.js</a></td><td>→ <code>/api/grafana/health</code>; theme for Grafana iframe</td></tr>
+<tr><td><a href="nse-portal/dashboard.js" class="link">nse-portal/dashboard.js</a></td><td>→ <code>/api/keys</code>, <code>/api/infra</code></td></tr>
+<tr><td><a href="nse-portal/observability.js" class="link">nse-portal/observability.js</a></td><td>→ <code>/api/observability/*</code>, <code>/api/logs</code></td></tr>
+<tr><td><a href="nse-portal/app.js" class="link">nse-portal/app.js</a></td><td>→ <code>/api/usage/*</code>; health links to Prometheus/Grafana</td></tr>
+<tr><td><a href="nse-portal/assets/" class="link">nse-portal/assets/*</a></td><td>Logos; optional copy from <a href="grafana/branding/nse-logo.png" class="link">grafana/branding/nse-logo.png</a> via <a href="scripts/lib/stack.sh" class="link">stack.sh</a></td></tr>
+</tbody></table></div>
+<h4 id="litellm"><code>litellm/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="litellm/config.yaml" class="link">litellm/config.yaml</a></td><td>Ollama <code>:11434</code>; env <code>DATABASE_URL</code>; callback <code>db_usage</code></td></tr>
+<tr><td><a href="litellm/db_usage_callback.py" class="link">litellm/db_usage_callback.py</a></td><td>LiteLLM success/failure → <a href="monitoring/store.py" class="link">store.record_usage</a>, <a href="monitoring/metrics.py" class="link">metrics.observe_api_key_request</a></td></tr>
+</tbody></table></div>
+<h4 id="prometheus-grafana"><code>prometheus/</code> · <code>grafana/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="prometheus/prometheus.yml" class="link">prometheus/prometheus.yml</a></td><td>Scrapes exporter + portal; loads <a href="prometheus/alert-rules.yml" class="link">alert-rules.yml</a></td></tr>
+<tr><td><a href="prometheus/alert-rules.yml" class="link">prometheus/alert-rules.yml</a></td><td>PromQL on metrics from <a href="ollama-exporter/exporter.py" class="link">exporter.py</a></td></tr>
+<tr><td><a href="grafana/custom.ini" class="link">grafana/custom.ini</a></td><td>Grafana process flags from <a href="scripts/lib/stack.sh" class="link">stack.sh</a></td></tr>
+<tr><td><a href="grafana/provisioning/datasources/datasources.yml" class="link">grafana/provisioning/datasources/datasources.yml</a></td><td>Points to Prometheus (<code>http://localhost:9090</code>)</td></tr>
+<tr><td><a href="grafana/provisioning/dashboards/dashboards.yml" class="link">grafana/provisioning/dashboards/dashboards.yml</a></td><td>File provider → <a href="grafana/dashboards/" class="link">grafana/dashboards/</a></td></tr>
+<tr><td><a href="grafana/dashboards/llm-all-models.json" class="link">grafana/dashboards/llm-all-models.json</a></td><td>Generated by <a href="scripts/build-dashboards.py" class="link">build-dashboards.py</a></td></tr>
+<tr><td><a href="grafana/dashboards/llm-tinyllama.json" class="link">grafana/dashboards/llm-tinyllama.json</a></td><td>Generated by <a href="scripts/build-dashboards.py" class="link">build-dashboards.py</a></td></tr>
+<tr><td><a href="grafana/dashboards/llm-phi3-mini.json" class="link">grafana/dashboards/llm-phi3-mini.json</a></td><td>Generated by <a href="scripts/build-dashboards.py" class="link">build-dashboards.py</a></td></tr>
+<tr><td><a href="grafana/dashboards/llm-api-keys.json" class="link">grafana/dashboards/llm-api-keys.json</a></td><td>Generated by <a href="scripts/build-api-dashboard.py" class="link">build-api-dashboard.py</a></td></tr>
+<tr><td><a href="grafana/dashboards/llm-observability.json" class="link">grafana/dashboards/llm-observability.json</a></td><td>Legacy alias / same family as all-models</td></tr>
+<tr><td><a href="grafana/branding/nse-custom.css" class="link">grafana/branding/nse-custom.css</a></td><td>Copied into Grafana <code>public/</code> by <a href="scripts/apply-grafana-branding.sh" class="link">apply-grafana-branding.sh</a></td></tr>
+<tr><td><a href="grafana/branding/" class="link">grafana/branding/*.svg</a></td><td>Menu/logo assets for Grafana + portal</td></tr>
+</tbody></table></div>
+<h4 id="scripts"><code>scripts/</code></h4>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Integrates with</th></tr></thead>
+<tbody>
+<tr><td><a href="scripts/lib/stack.sh" class="link">scripts/lib/stack.sh</a></td><td>Paths, conda, start/stop Grafana; sync <a href="grafana/provisioning/dashboards/dashboards.yml" class="link">dashboards.yml</a></td></tr>
+<tr><td><a href="scripts/lib/stack.ps1" class="link">scripts/lib/stack.ps1</a></td><td>Windows twin of <code>stack.sh</code></td></tr>
+<tr><td><a href="scripts/setup.sh" class="link">scripts/setup.sh</a></td><td>Full bootstrap chain (see Layer 1)</td></tr>
+<tr><td><a href="scripts/install-tools.sh" class="link">scripts/install-tools.sh</a></td><td>Downloads into <code>.tools/</code></td></tr>
+<tr><td><a href="scripts/start-stack.sh" class="link">scripts/start-stack.sh</a></td><td>Starts entire stack</td></tr>
+<tr><td><a href="scripts/stop-stack.sh" class="link">scripts/stop-stack.sh</a></td><td>Stops via <code>.run/*.pid</code></td></tr>
+<tr><td><a href="scripts/status.sh" class="link">scripts/status.sh</a></td><td>Health URLs for all services</td></tr>
+<tr><td><a href="scripts/init-db.sh" class="link">scripts/init-db.sh</a></td><td>→ <a href="monitoring/store.py" class="link">store.ensure_db</a></td></tr>
+<tr><td><a href="scripts/build-dashboards.py" class="link">scripts/build-dashboards.py</a></td><td>→ <a href="grafana/dashboards/" class="link">grafana/dashboards/</a></td></tr>
+<tr><td><a href="scripts/build-api-dashboard.py" class="link">scripts/build-api-dashboard.py</a></td><td>→ <a href="grafana/dashboards/llm-api-keys.json" class="link">llm-api-keys.json</a></td></tr>
+<tr><td><a href="scripts/apply-grafana-branding.sh" class="link">scripts/apply-grafana-branding.sh</a></td><td>→ Grafana install under <code>.tools/</code></td></tr>
+<tr><td><a href="scripts/generate-traffic.sh" class="link">scripts/generate-traffic.sh</a></td><td>HTTP → <a href="ollama-exporter/exporter.py" class="link">exporter</a></td></tr>
+<tr><td><a href="scripts/generate-project-traffic.sh" class="link">scripts/generate-project-traffic.sh</a></td><td>HTTP → exporter with seed API keys</td></tr>
+<tr><td><a href="scripts/generate-bulk-traffic.sh" class="link">scripts/generate-bulk-traffic.sh</a></td><td>Parallel HTTP → exporter</td></tr>
+<tr><td><a href="scripts/seed-metrics.sh" class="link">scripts/seed-metrics.sh</a></td><td>→ <a href="scripts/generate-traffic.sh" class="link">generate-traffic.sh</a> → Prometheus</td></tr>
+<tr><td><a href="scripts/start-litellm.sh" class="link">scripts/start-litellm.sh</a></td><td>→ <a href="litellm/config.yaml" class="link">config.yaml</a>, <a href="scripts/init-db.sh" class="link">init-db.sh</a></td></tr>
+<tr><td><a href="scripts/sync-grafana-dashboards.sh" class="link">scripts/sync-grafana-dashboards.sh</a></td><td>Regenerate + copy dashboards to <code>.data/grafana</code></td></tr>
+</tbody></table></div>
+<h4 id="generated-runtime-gitignored-but-linked">Generated / runtime (gitignored but linked)</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Written by</th><th>Read by</th></tr></thead>
+<tbody>
+<tr><td><code>.tools/</code></td><td><a href="scripts/install-tools.sh" class="link">install-tools.sh</a></td><td><a href="scripts/start-stack.sh" class="link">start-stack.sh</a></td></tr>
+<tr><td><code>.data/llm_monitoring.db</code></td><td><a href="monitoring/db.py" class="link">db.py</a></td><td><a href="monitoring/store.py" class="link">store.py</a></td></tr>
+<tr><td><code>.data/prometheus/</code></td><td>Prometheus TSDB</td><td><a href="prometheus/prometheus.yml" class="link">prometheus.yml</a></td></tr>
+<tr><td><code>.data/grafana/</code></td><td>Grafana + dashboard copy</td><td><a href="grafana/custom.ini" class="link">custom.ini</a></td></tr>
+<tr><td><code>.run/*.pid</code></td><td><a href="scripts/lib/stack.sh" class="link">stack.sh</a></td><td><a href="scripts/stop-stack.sh" class="link">stop-stack.sh</a></td></tr>
+<tr><td><code>logs/requests.jsonl</code></td><td><a href="ollama-exporter/exporter.py" class="link">exporter.py</a></td><td>Portal <code>/api/logs</code> via exporter fetch</td></tr>
+</tbody></table></div>
+<hr class="divider" />
+</section><section id="data-flows" class="doc-section"><h2>Data flows</h2>
+<h3 id="metrics">Metrics</h3>
+<ol>
+<li>Exporter increments Prometheus metrics on each <code>/generate</code> call.</li>
+<li>Prometheus scrapes exporter and portal every 5s.</li>
+<li>Grafana panels query Prometheus (rate, histogram_quantile, etc.).</li>
+<li>Portal <code>/metrics</code> exposes API-key and infra gauges synced from DB + <code>monitoring/infra.py</code>.</li>
+</ol>
+<h3 id="logs">Logs</h3>
+<ol>
+<li>Exporter appends <code>logs/requests.jsonl</code> and <code>logs/requests.csv</code>.</li>
+<li>Exporter and LiteLLM callback write to <code>request_logs</code> in SQLite/PostgreSQL via NSE Portal APIs.</li>
+<li>NSE Portal <strong>Logs</strong> and <strong>Recent Prompts</strong> tabs read <code>/api/logs</code> (not Grafana).</li>
+</ol>
+<h3 id="usage-billing-style-data">Usage / billing-style data</h3>
+<ol>
+<li>Virtual API keys defined in <code>db/seed.sql</code>.</li>
+<li>Exporter or LiteLLM callback calls <code>monitoring.store.record_usage</code>.</li>
+<li>NSE portal reads aggregates for <strong>API Keys &amp; Users</strong> tab.</li>
+</ol>
+<hr class="divider" />
+</section><section id="linux-quick-start-bash" class="doc-section"><h2>Linux quick start (bash)</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Software</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><a href="https://docs.conda.io/en/latest/miniconda.html" class="link">Miniconda</a></td><td>Python env</td></tr>
+<tr><td><a href="https://ollama.com/download" class="link">Ollama</a></td><td>Local LLM</td></tr>
+<tr><td><code>curl</code>, <code>tar</code>, <code>unzip</code></td><td>Downloads and health checks</td></tr>
+</tbody></table></div>
+<pre class="code-block"><code class="lang-bash"># One-time: enable conda in bash
+conda init bash
+# Open a new terminal, then:
+conda --version
+ollama --version
+curl -s http://localhost:11434/api/tags   # Ollama must be running</code></pre>
+<h3 id="first-time-setup">First-time setup</h3>
+<pre class="code-block"><code class="lang-bash">cd /path/to/llm-monitoring-poc
+chmod +x scripts/*.sh scripts/lib/stack.sh
+
+# Optional: clean broken env
+conda env remove -n llm-monitoring-poc -y
+
+./scripts/setup.sh
+ollama pull tinyllama
+ollama pull phi3:mini</code></pre>
+<h3 id="run-the-stack">Run the stack</h3>
+<pre class="code-block"><code class="lang-bash">./scripts/start-stack.sh
+./scripts/status.sh
+./scripts/generate-traffic.sh</code></pre>
+<p>Open <strong>http://localhost:3080</strong> (portal) or <strong>http://localhost:3000</strong> (Grafana, <code>admin</code> / <code>admin</code>).</p>
+<h3 id="stop">Stop</h3>
+<pre class="code-block"><code class="lang-bash">./scripts/stop-stack.sh</code></pre>
+<h3 id="api-keys-and-sample-traffic">API keys and sample traffic</h3>
+<pre class="code-block"><code class="lang-bash">./scripts/init-db.sh
+./scripts/generate-project-traffic.sh
+./scripts/generate-bulk-traffic.sh 10    # 10 requests per key
+
+curl -X POST http://localhost:8000/generate \
+  -H &quot;X-API-Key: sk-tiny-A-1&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;tinyllama&quot;,&quot;prompt&quot;:&quot;Hello&quot;}&#x27;
+
+curl &quot;http://localhost:8000/test?model=tinyllama&amp;api_key=sk-tiny-A-1&quot;</code></pre>
+<h3 id="optional-litellm">Optional LiteLLM</h3>
+<pre class="code-block"><code class="lang-bash">./scripts/start-litellm.sh
+# Client example:
+curl http://localhost:4000/v1/chat/completions \
+  -H &quot;Authorization: Bearer sk-tiny-A-1&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;tinyllama&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hi&quot;}]}&#x27;</code></pre>
+<h3 id="postgresql-instead-of-sqlite">PostgreSQL instead of SQLite</h3>
+<pre class="code-block"><code class="lang-bash">export DATABASE_URL=&quot;postgresql://llm:llm@localhost:5432/llm_monitoring&quot;
+export USE_SQLITE=&quot;&quot;
+./scripts/init-db.sh
+./scripts/stop-stack.sh
+./scripts/start-stack.sh</code></pre>
+<h3 id="regenerate-dashboards">Regenerate dashboards</h3>
+<pre class="code-block"><code class="lang-bash">python3 scripts/build-dashboards.py
+python3 scripts/build-api-dashboard.py
+./scripts/stop-stack.sh
+./scripts/start-stack.sh</code></pre>
+<h3 id="privacy">Privacy</h3>
+<pre class="code-block"><code class="lang-bash">export LOG_PROMPT_TEXT=false
+./scripts/stop-stack.sh
+./scripts/start-stack.sh</code></pre>
+<hr class="divider" />
+</section><section id="linux-script-windows-script-map" class="doc-section"><h2>Linux script ↔ Windows script map</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Linux</th><th>Windows</th></tr></thead>
+<tbody>
+<tr><td><code>./scripts/setup.sh</code></td><td><code>.\scripts\setup.ps1</code></td></tr>
+<tr><td><code>./scripts/install-tools.sh</code></td><td><code>.\scripts\install-tools.ps1</code></td></tr>
+<tr><td><code>./scripts/start-stack.sh</code></td><td><code>.\scripts\start-stack.ps1</code></td></tr>
+<tr><td><code>./scripts/stop-stack.sh</code></td><td><code>.\scripts\stop-stack.ps1</code></td></tr>
+<tr><td><code>./scripts/status.sh</code></td><td><code>.\scripts\status.ps1</code></td></tr>
+<tr><td><code>./scripts/init-db.sh</code></td><td><code>.\scripts\init-db.ps1</code></td></tr>
+<tr><td><code>./scripts/generate-traffic.sh</code></td><td><code>.\scripts\generate-traffic.ps1</code></td></tr>
+<tr><td><code>./scripts/generate-project-traffic.sh</code></td><td><code>.\scripts\generate-project-traffic.ps1</code></td></tr>
+<tr><td><code>./scripts/generate-bulk-traffic.sh 10</code></td><td><code>.\scripts\generate-bulk-traffic.ps1 -CountPerKey 10</code></td></tr>
+<tr><td><code>./scripts/seed-metrics.sh</code></td><td><code>.\scripts\seed-metrics.ps1</code></td></tr>
+<tr><td><code>./scripts/start-litellm.sh</code></td><td><code>.\scripts\start-litellm.ps1</code></td></tr>
+<tr><td><code>./scripts/sync-grafana-dashboards.sh</code></td><td><code>.\scripts\sync-grafana-dashboards.ps1</code></td></tr>
+</tbody></table></div>
+<p>Shared library: <code>scripts/lib/stack.sh</code> (Linux/macOS) mirrors <code>scripts/lib/stack.ps1</code> (Windows).</p>
+<hr class="divider" />
+</section><section id="runtime-directories-gitignored" class="doc-section"><h2>Runtime directories (gitignored)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>.tools/</code></td><td>Downloaded Prometheus, Grafana binaries</td></tr>
+<tr><td><code>.data/</code></td><td>Prometheus TSDB, Grafana data, SQLite DB</td></tr>
+<tr><td><code>.run/</code></td><td><code>*.pid</code> files for stack processes</td></tr>
+<tr><td><code>logs/</code></td><td><code>requests.jsonl</code>, <code>requests.csv</code></td></tr>
+</tbody></table></div>
+<hr class="divider" />
+</section><section id="host-metrics-on-linux" class="doc-section"><h2>Host metrics on Linux</h2>
+<p><code>monitoring/infra.py</code> uses <strong>psutil</strong> for CPU/RAM and <strong>nvidia-smi</strong> / <strong>pynvml</strong> for GPU when available (no Windows Performance Counters on Linux). Set <code>SIMULATE_GPU=true</code> only for demos without NVIDIA hardware.</p>
+<hr class="divider" />
+</section><section id="further-reading" class="doc-section"><h2>Further reading</h2>
+<ul>
+<li><a href="README.md" class="link">README.md</a> — overview and endpoints</li>
+<li><a href="SETUP.MD" class="link">SETUP.MD</a> — detailed Windows setup</li>
+<li><a href="TEST.md" class="link">TEST.md</a> — verification checklist</li>
+<li><a href="OBSERVABILITY_REVIEW.md" class="link">OBSERVABILITY_REVIEW.md</a> — production gaps</li>
+<li><strong>File graph:</strong> <a href="#file-integration-graph-linked" class="link">File integration graph (linked)</a> above</li>
+</ul>
+</section><section id="linux-commands-quick-reference" class="doc-section"><h2>Linux commands (quick reference)</h2>
+<pre class="code-block"><code class="lang-bash">cd /path/to/llm-monitoring-poc
+chmod +x scripts/*.sh scripts/lib/stack.sh
+
+conda init bash   # once, then new terminal
+./scripts/setup.sh
+ollama pull tinyllama
+ollama pull phi3:mini
+
+# Conda
+conda create -n llm-monitor python=3.11 -y
+conda activate llm-monitor
+pip install fastapi uvicorn prometheus-client requests psutil
+
+# run these everytime
+./scripts/start-stack.sh
+./scripts/status.sh
+./scripts/generate-traffic.sh
+./scripts/generate-project-traffic.sh
+./scripts/stop-stack.sh
+
+# Optional LiteLLM on :4000
+./scripts/start-litellm.sh</code></pre>
+</section>
+    </main>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.documentElement.dataset.theme === "light" ? "default" : "dark",
+      securityLevel: "loose",
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: "basis" },
+      sequence: { useMaxWidth: true, wrap: true }
+    });
+
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem("arch-theme");
+    if (savedTheme) htmlEl.dataset.theme = savedTheme;
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = htmlEl.dataset.theme === "dark" ? "light" : "dark";
+      htmlEl.dataset.theme = next;
+      localStorage.setItem("arch-theme", next);
+      location.reload();
+    });
+
+    document.getElementById("presentation-toggle").addEventListener("click", () => {
+      document.body.classList.toggle("presentation-mode");
+      const on = document.body.classList.contains("presentation-mode");
+      document.getElementById("presentation-toggle").textContent = on ? "Exit presentation" : "Presentation mode";
+    });
+
+    const sections = [...document.querySelectorAll(".doc-section[id], h3[id]")];
+    const navLinks = [...document.querySelectorAll(".nav-link")];
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        navLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px", threshold: 0 });
+
+    sections.forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>

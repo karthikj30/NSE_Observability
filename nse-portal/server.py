@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from datetime import date, datetime
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
@@ -73,10 +74,17 @@ GRAFANA_PORT = int(os.getenv("GRAFANA_PORT", "3000"))
 PROMETHEUS_HOST = os.getenv("PROMETHEUS_HOST", "127.0.0.1")
 PROMETHEUS_PORT = int(os.getenv("PROMETHEUS_PORT", "9090"))
 PORT = int(os.getenv("NSE_PORTAL_PORT", "3080"))
+BIND_HOST = os.getenv("NSE_BIND_HOST", "0.0.0.0")
 PUBLIC_HOST = os.getenv("NSE_PUBLIC_HOST", "localhost:3080")
 PORTAL_ROOT = Path(__file__).resolve().parent
 GRAFANA_PREFIX = "/grafana"
 BASE_TAG = b'<base href="/grafana/">'
+
+
+def _json_default(value: object) -> str:
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    return str(value)
 DASHBOARD_DIRS = (
     _ROOT / "grafana" / "dashboards",
     _ROOT / ".data" / "grafana" / "dashboards",
@@ -266,6 +274,18 @@ def _row_dict(row: object, columns: list[str]) -> dict[str, object]:
     return {col: _json_safe(value) for col, value in zip(columns, row)}  # type: ignore[arg-type]
 
 
+def _scalar_cell(row: object, index: int = 0, key: str | None = None) -> object:
+    """Read one column from SQLite tuples or PostgreSQL RealDictRow."""
+    if not row:
+        return 0
+    if hasattr(row, "keys"):
+        if key and key in row:
+            return row[key]  # type: ignore[index]
+        vals = list(row.values())  # type: ignore[union-attr]
+        return vals[index] if vals else 0
+    return row[index]  # type: ignore[index]
+
+
 def database_overview() -> dict[str, object]:
     sqlite = _use_sqlite()
     tables: list[dict[str, object]] = []
@@ -299,7 +319,7 @@ def database_overview() -> dict[str, object]:
             for name in table_names:
                 cur.execute(f"SELECT COUNT(*) FROM {_quote_ident(name)}")
                 row = cur.fetchone()
-                tables.append({"name": name, "rows": int(row[0] if row else 0)})
+                tables.append({"name": name, "rows": int(_scalar_cell(row))})
 
     db_file = str(SQLITE_PATH.resolve()) if sqlite else ""
     return {
@@ -342,7 +362,7 @@ def database_table_rows(table: str, limit: int = 200, offset: int = 0) -> dict[s
 
         cur.execute(f"SELECT COUNT(*) FROM {quoted}")
         count_row = cur.fetchone()
-        total_rows = int(count_row[0] if count_row else 0)
+        total_rows = int(_scalar_cell(count_row))
 
         order_by = DATABASE_TABLES[table]["order"]
         ph = "?" if sqlite else "%s"
@@ -375,7 +395,7 @@ class PortalHandler(SimpleHTTPRequestHandler):
         super().log_message(fmt, *args)
 
     def _send_json(self, status: int, payload: object) -> None:
-        body = json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")
+        body = json.dumps(payload, indent=2, ensure_ascii=False, default=_json_default).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -830,11 +850,11 @@ def main() -> int:
     from monitoring.infra import ensure_sampler_running
 
     ensure_sampler_running()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), PortalHandler)
-    print(f"NSE portal: http://127.0.0.1:{PORT}/")
-    print(f"  API keys:  http://127.0.0.1:{PORT}/api/keys")
-    print(f"  Metrics:   http://127.0.0.1:{PORT}/metrics")
-    print(f"  Grafana:   http://127.0.0.1:{PORT}{GRAFANA_PREFIX}/")
+    server = ThreadingHTTPServer((BIND_HOST, PORT), PortalHandler)
+    print(f"NSE portal: http://{PUBLIC_HOST}/")
+    print(f"  API keys:  http://{PUBLIC_HOST}/api/keys")
+    print(f"  Metrics:   http://{PUBLIC_HOST}/metrics")
+    print(f"  Grafana:   http://{PUBLIC_HOST}{GRAFANA_PREFIX}/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

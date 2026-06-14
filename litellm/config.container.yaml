@@ -1,0 +1,26 @@
+# LiteLLM proxy for Podman stack — usage/logs via db_usage_callback → PostgreSQL
+model_list:
+  - model_name: tinyllama
+    litellm_params:
+      model: ollama/tinyllama
+      api_base: http://ollama:11434
+  - model_name: phi3:mini
+    litellm_params:
+      model: ollama/phi3:mini
+      api_base: http://ollama:11434
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+litellm_settings:
+  success_callback: ["db_usage"]
+  failure_callback: ["db_usage"]
+
+router_settings:
+  enable_pre_call_checks: true
+
+environment_variables:
+  TINYLLAMA_KEY_1: sk-tiny-A-1
+  TINYLLAMA_KEY_2: sk-tiny-B-2
+  PHI3_KEY_1: sk-phi3-C-1
+  PHI3_KEY_2: sk-phi3-D-2

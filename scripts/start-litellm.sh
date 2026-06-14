@@ -10,6 +10,12 @@ export LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-master}"
 export PYTHONPATH="${STACK_ROOT}:${PYTHONPATH:-}"
 export LITELLM_CALLBACKS="db_usage_callback"
 
+# PostgreSQL for callbacks via LLM_DB_URL; avoid DATABASE_URL so LiteLLM skips Prisma.
+if [[ -n "${DATABASE_URL:-}" ]]; then
+  export LLM_DB_URL="${DATABASE_URL}"
+  unset DATABASE_URL
+fi
+
 bash "${SCRIPT_DIR}/init-db.sh"
 
 cd "${STACK_ROOT}"

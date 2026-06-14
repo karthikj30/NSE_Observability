@@ -5,6 +5,11 @@ $ErrorActionPreference = "Stop"
 if (-not $env:DATABASE_URL -and -not $env:USE_SQLITE) {
     $env:USE_SQLITE = "true"
 }
+# PostgreSQL for callbacks via LLM_DB_URL; avoid DATABASE_URL so LiteLLM skips Prisma.
+if ($env:DATABASE_URL) {
+    $env:LLM_DB_URL = $env:DATABASE_URL
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+}
 if (-not $env:LITELLM_MASTER_KEY) {
     $env:LITELLM_MASTER_KEY = "sk-master"
 }
