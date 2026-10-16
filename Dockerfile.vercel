@@ -1,0 +1,26 @@
+# Hosted demo of the NSE portal on Vercel's container runtime.
+#
+# Only the portal runs here. Ollama, LiteLLM, Prometheus and Grafana need the
+# full stack (compose.yaml / scripts/podman). Without DATABASE_URL the portal
+# falls back to SQLite with the built-in sample teams, projects and API keys,
+# so the dashboards, key management and database views all work; the
+# Prometheus and Grafana links report that those services are not running.
+FROM docker.io/library/python:3.11-slim-bookworm
+
+WORKDIR /app
+
+# The portal's own dependencies only; requirements.container.txt also pulls
+# in the LiteLLM proxy and NVML for the full stack.
+RUN pip install --no-cache-dir prometheus-client==0.23.1 psutil==6.1.1
+
+COPY monitoring/ monitoring/
+COPY nse-portal/ nse-portal/
+COPY db/ db/
+COPY grafana/dashboards/ grafana/dashboards/
+
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    USE_SQLITE=1 \
+    SQLITE_PATH=/tmp/nse/llm_monitoring.db
+
+CMD ["sh", "-c", "NSE_PORTAL_PORT=${PORT:-80} exec python nse-portal/server.py"]

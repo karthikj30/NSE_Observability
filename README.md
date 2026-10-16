@@ -296,3 +296,10 @@ Set `LOG_PROMPT_TEXT=false` before starting the exporter (in `scripts/start-stac
 Replace this PoC exporter with metrics from **LiteLLM**, **vLLM**, or **TGI** on real servers. Keep Prometheus, Grafana, PostgreSQL, and GPU telemetry (DCGM) as the platform layer.
 
 See `OBSERVABILITY_REVIEW.md` for gap analysis and production roadmap.
+
+## Hosted demo (Vercel)
+
+[`Dockerfile.vercel`](Dockerfile.vercel) runs just the NSE portal on Vercel's container runtime,
+with SQLite and the built-in sample teams, projects and API keys (no `DATABASE_URL` needed).
+Dashboards, key management and the database view work. Ollama, LiteLLM, Prometheus and Grafana
+are not part of it — run the full stack with Podman (above) for live inference and metrics.
