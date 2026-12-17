@@ -15,6 +15,61 @@ Observability stack for local Ollama inference: **Prometheus**, **Grafana**, **L
 
 **Full setup guide:** see [SETUP.MD](SETUP.MD) for Windows step-by-step commands, troubleshooting, and notes from implementation.
 
+<!-- ARCH-OVERVIEW:START -->
+## 🏗️ Architecture at a Glance
+
+**Live demo:** [nse-llm-observability.vercel.app](https://nse-llm-observability.vercel.app) · Full design in [architecture.md](architecture.md)
+
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    CL["Clients<br/>NSE portal · curl · OpenAI SDK clients"] --> LL["LiteLLM gateway :4000<br/>API keys · routing · usage callback"]
+    CL --> EX["Python exporter :8000<br/>/generate · llm_* metrics"]
+    LL --> OL["Ollama :11434<br/>tinyllama · phi3:mini"]
+    EX --> OL
+    LL --> DB[("PostgreSQL / SQLite<br/>teams · api_keys · usage_events · request_logs")]
+    P["NSE portal :3080<br/>server.py · keys · logs · infra"] --> DB
+    EX -->|scrape 5 s| PR[("Prometheus :9090<br/>TSDB + alert rules")]
+    P -->|scrape 5 s| PR
+    PR --> GF["Grafana :3000<br/>dashboards"]
+    GF -.embedded via /grafana proxy.-> P
+```
+
+### Basic workflow
+
+1. Clients call local models through **LiteLLM** (OpenAI-compatible, per-team API keys) or through the **exporter**.
+2. **Ollama** runs the models on the local machine (CPU or GPU).
+3. The exporter and portal expose Prometheus metrics: request count, latency histograms, tokens per second, errors, GPU, CPU and RAM.
+4. **Prometheus** scrapes every 5 seconds and evaluates alert rules. **Grafana** shows the dashboards inside the portal.
+5. LiteLLM callbacks write usage, prompts and request logs to **PostgreSQL** so the portal can report cost and usage per team and API key.
+6. The whole stack starts with Podman Compose, or with Conda and portable binaries.
+
+### Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Inference | Ollama (tinyllama, phi3:mini) |
+| Gateway | LiteLLM proxy |
+| Metrics | Prometheus, custom Python exporter (`prometheus-client`), alert rules |
+| Dashboards | Grafana (provisioned JSON dashboards) |
+| Data | PostgreSQL or SQLite |
+| Portal | Python `server.py`, HTML, CSS, JavaScript |
+| Runtime | Podman / Podman Compose, Conda, PowerShell and Bash scripts |
+| Hosting | Vercel (demo portal) |
+
+### Algorithms & metrics
+
+| Technique | Purpose |
+|---|---|
+| **Histogram-based latency quantiles** (p50 / p95) | Model latency SLOs in PromQL |
+| **Rate / tokens-per-second calculation** | Throughput per model and per API key |
+| **Threshold alert rules** | High latency, error rate, GPU memory and model-down alerts |
+| **Per-key usage accounting** | Token and request counts per team, project and key |
+
+No model is trained here; the project monitors local LLM inference.
+<!-- ARCH-OVERVIEW:END -->
+
 ## Architecture
 
 ```text
