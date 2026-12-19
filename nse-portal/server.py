@@ -275,14 +275,16 @@ def _row_dict(row: object, columns: list[str]) -> dict[str, object]:
 
 
 def _scalar_cell(row: object, index: int = 0, key: str | None = None) -> object:
-    """Read one column from SQLite tuples or PostgreSQL RealDictRow."""
+    """Read one column from SQLite tuples, sqlite3.Row or PostgreSQL RealDictRow."""
     if not row:
         return 0
     if hasattr(row, "keys"):
-        if key and key in row:
+        # sqlite3.Row has keys() but no values(), and `key in row` checks its
+        # values, so go through keys() for both row types.
+        keys = list(row.keys())  # type: ignore[union-attr]
+        if key and key in keys:
             return row[key]  # type: ignore[index]
-        vals = list(row.values())  # type: ignore[union-attr]
-        return vals[index] if vals else 0
+        return row[keys[index]] if keys else 0  # type: ignore[index]
     return row[index]  # type: ignore[index]
 
 
