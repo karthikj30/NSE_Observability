@@ -839,10 +839,19 @@ class PortalHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
-        except ConnectionRefusedError:
-            self.send_error(502, "Grafana is not running on port 3000. Run .\\scripts\\start-stack.ps1")
         except OSError as exc:
-            self.send_error(502, f"Grafana proxy error: {exc}")
+            host = (self.headers.get("Host") or "").split(":")[0]
+            if host not in ("localhost", "127.0.0.1", "[::1]"):
+                # Hosted demo: Grafana is not part of it, so send the visitor to
+                # the Models tab, which shows the same numbers from the database.
+                self.send_response(302)
+                self.send_header("Location", "/#models")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            elif isinstance(exc, ConnectionRefusedError):
+                self.send_error(502, "Grafana is not running on port 3000. Run .\\scripts\\start-stack.ps1")
+            else:
+                self.send_error(502, f"Grafana proxy error: {exc}")
         finally:
             conn.close()
 
